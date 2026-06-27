@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>CraftFlow — AI Website Builder</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0f;--bg2:#12121a;--bg3:#1a1a26;--bg4:#22223a;
+  --border:#2a2a40;--border2:#3a3a55;
+  --text:#f0f0f8;--text2:#a0a0c0;--text3:#6060a0;
+  --accent:#7c3aed;--accent2:#9f67ff;--accent3:#c4a0ff;--accent-bg:rgba(124,58,237,0.15);
+  --green:#10b981;--green-bg:rgba(16,185,129,0.12);
+  --amber:#f59e0b;--amber-bg:rgba(245,158,11,0.12);
+  --red:#ef4444;--red-bg:rgba(239,68,68,0.12);
+  --blue:#3b82f6;--blue-bg:rgba(59,130,246,0.12);
+  --r:8px;--r2:12px;--r3:16px;
+  --shadow:0 4px 24px rgba(0,0,0,0.4);
+  --transition:all 0.18s cubic-bezier(0.4,0,0.2,1);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;font-size:14px;line-height:1.5}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+
+/* NAVIGATION */
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(10,10,15,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 16px}
+.nav-inner{display:flex;align-items:center;height:56px;gap:12px}
+.nav-logo{font-size:18px;font-weight:700;background:linear-gradient(135deg,var(--accent2),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;flex:1}
+.nav-logo span{-webkit-text-fill-color:var(--text);font-weight:300}
+.nav-btn{background:none;border:1px solid var(--border2);color:var(--text2);padding:6px 14px;border-radius:var(--r);cursor:pointer;font-size:13px;transition:var(--transition)}
+.nav-btn:hover{background:var(--bg3);color:var(--text)}
+.nav-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.nav-btn.primary:hover{background:var(--accent2)}
+.nav-hamburger{display:flex;flex-direction:column;gap:4px;background:none;border:none;cursor:pointer;padding:8px}
+.nav-hamburger span{width:20px;height:2px;background:var(--text2);border-radius:2px;transition:var(--transition)}
+
+/* MOBILE MENU */
+.mobile-menu{position:fixed;top:56px;left:0;right:0;bottom:0;background:var(--bg);z-index:99;padding:24px 20px;transform:translateX(-100%);transition:transform 0.3s cubic-bezier(0.4,0,0.2,1);overflow-y:auto}
+.mobile-menu.open{transform:translateX(0)}
+.mobile-nav-item{display:block;padding:14px 0;border-bottom:1px solid var(--border);color:var(--text2);text-decoration:none;font-size:16px;cursor:pointer;background:none;border-left:none;border-right:none;border-top:none;width:100%;text-align:left}
+.mobile-nav-item:hover{color:var(--text)}
+.mobile-menu-cta{display:flex;flex-direction:column;gap:10px;margin-top:24px}
+.mobile-menu-cta .nav-btn{width:100%;padding:12px;font-size:15px;text-align:center}
+
+/* VIEWS */
+.view{display:none;min-height:100vh;padding-top:56px}
+.view.active{display:block}
+
+/* ===== LANDING PAGE ===== */
+.hero{padding:60px 20px 48px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-40px;left:50%;transform:translateX(-50%);width:600px;height:400px;background:radial-gradient(ellipse at center,rgba(124,58,237,0.2) 0%,transparent 70%);pointer-events:none}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;background:var(--accent-bg);border:1px solid rgba(124,58,237,0.3);color:var(--accent3);padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;margin-bottom:20px;letter-spacing:0.5px}
+.hero h1{font-size:clamp(28px,7vw,42px);font-weight:800;line-height:1.15;letter-spacing:-0.5px;margin-bottom:16px}
+.hero h1 .grad{background:linear-gradient(135deg,var(--accent2) 0%,var(--accent3) 50%,#e879f9 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{font-size:16px;color:var(--text2);max-width:380px;margin:0 auto 28px;line-height:1.7}
+.hero-actions{display:flex;flex-direction:column;gap:10px;max-width:300px;margin:0 auto 40px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 20px;border-radius:var(--r2);font-size:15px;font-weight:600;cursor:pointer;transition:var(--transition);border:none;text-decoration:none}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-1px)}
+.btn-outline{background:transparent;color:var(--text);border:1px solid var(--border2)}
+.btn-outline:hover{background:var(--bg3)}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;max-width:380px;margin:0 auto}
+.stat{background:var(--bg2);padding:16px 12px;text-align:center}
+.stat-num{font-size:22px;font-weight:700;color:var(--text)}
+.stat-label{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* EDITOR PREVIEW */
+.editor-preview{padding:24px 20px;position:relative}
+.preview-frame{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r3);overflow:hidden;box-shadow:var(--shadow)}
+.preview-toolbar{background:var(--bg3);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;gap:10px}
+.dot{width:10px;height:10px;border-radius:50%}
+.preview-tabs{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+.preview-tab{background:none;border:none;color:var(--text3);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:12px;white-space:nowrap;transition:var(--transition)}
+.preview-tab.active{background:var(--accent-bg);color:var(--accent3)}
+.preview-canvas{background:var(--bg);min-height:280px;position:relative;overflow:hidden}
+.canvas-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.02) 1px,transparent 1px);background-size:20px 20px}
+.canvas-element{position:absolute;border:2px dashed var(--border2);border-radius:var(--r);cursor:move}
+.el-selected{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
+.el-handle{position:absolute;width:8px;height:8px;background:var(--accent);border-radius:2px;bottom:-4px;right:-4px}
+.canvas-el-hero{left:20px;top:20px;right:20px;background:linear-gradient(135deg,rgba(124,58,237,0.15),rgba(59,130,246,0.1));padding:16px;border-radius:var(--r2)}
+.canvas-el-card{left:20px;top:140px;width:120px;background:var(--bg2);padding:12px;border-radius:var(--r2)}
+.canvas-el-card2{right:20px;top:140px;width:120px;background:var(--bg2);padding:12px;border-radius:var(--r2)}
+.canvas-el-btn{left:20px;top:240px;background:var(--accent);color:#fff;padding:8px 16px;border-radius:var(--r);font-size:12px;font-weight:600}
+.canvas-el-text{right:20px;top:240px;background:var(--bg3);padding:8px 12px;border-radius:var(--r);font-size:11px;color:var(--text2)}
+.snap-line{position:absolute;left:20px;right:20px;top:135px;height:1px;background:var(--accent);opacity:0.7}
+.snap-line::before,.snap-line::after{content:'';position:absolute;top:-3px;width:7px;height:7px;background:var(--accent);border-radius:50%}
+.snap-line::before{left:0}.snap-line::after{right:0}
+
+/* FEATURES GRID */
+.section{padding:48px 20px}
+.section-label{font-size:11px;font-weight:600;letter-spacing:1px;color:var(--accent2);text-transform:uppercase;margin-bottom:10px}
+.section-title{font-size:clamp(22px,5vw,30px);font-weight:700;line-height:1.25;margin-bottom:12px}
+.section-desc{font-size:15px;color:var(--text2);line-height:1.7;margin-bottom:32px}
+.features-grid{display:grid;grid-template-columns:1fr;gap:12px}
+.feature-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:20px;transition:var(--transition);cursor:pointer}
+.feature-card:hover{border-color:var(--border2);background:var(--bg3);transform:translateY(-2px)}
+.feature-icon{width:40px;height:40px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;margin-bottom:14px;font-size:20px}
+.feature-card h3{font-size:15px;font-weight:600;margin-bottom:6px}
+.feature-card p{font-size:13px;color:var(--text2);line-height:1.6}
+
+/* AI SECTION */
+.ai-section{padding:48px 20px;background:linear-gradient(180deg,transparent,rgba(124,58,237,0.06),transparent)}
+.ai-demo{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;margin-top:24px}
+.ai-demo-header{padding:14px 16px;background:var(--bg3);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.ai-avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#9f67ff);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff}
+.ai-chat{padding:16px;display:flex;flex-direction:column;gap:12px;max-height:200px;overflow-y:auto}
+.chat-msg{max-width:85%;padding:10px 14px;border-radius:var(--r2);font-size:13px;line-height:1.6}
+.chat-msg.user{background:var(--accent-bg);border:1px solid rgba(124,58,237,0.2);align-self:flex-end;color:var(--accent3)}
+.chat-msg.ai{background:var(--bg3);border:1px solid var(--border);align-self:flex-start;color:var(--text2)}
+.ai-input-row{padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:8px}
+.ai-input{flex:1;background:var(--bg);border:1px solid var(--border2);color:var(--text);border-radius:var(--r);padding:9px 12px;font-size:13px;outline:none}
+.ai-input:focus{border-color:var(--accent)}
+.ai-send{background:var(--accent);border:none;color:#fff;border-radius:var(--r);padding:9px 14px;cursor:pointer;font-size:13px}
+.ai-tags{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 14px}
+.ai-tag{background:var(--bg3);border:1px solid var(--border);color:var(--text2);padding:5px 10px;border-radius:20px;font-size:11px;cursor:pointer;transition:var(--transition)}
+.ai-tag:hover{border-color:var(--accent2);color:var(--accent3)}
+
+/* PRICING */
+.pricing-grid{display:flex;flex-direction:column;gap:14px;margin-top:28px}
+.price-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:22px}
+.price-card.featured{border-color:var(--accent);background:linear-gradient(135deg,rgba(124,58,237,0.08),var(--bg2))}
+.price-badge{display:inline-block;background:var(--accent);color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:0.5px;margin-bottom:14px}
+.price-name{font-size:17px;font-weight:700;margin-bottom:6px}
+.price-amount{font-size:34px;font-weight:800;line-height:1}
+.price-amount span{font-size:16px;color:var(--text2);font-weight:400}
+.price-desc{font-size:12px;color:var(--text3);margin:8px 0 16px}
+.price-features{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.price-feature{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2)}
+.price-feature i{color:var(--green);font-style:normal}
+
+/* TESTIMONIALS */
+.testimonials{display:flex;flex-direction:column;gap:14px;margin-top:24px}
+.testimonial{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:20px}
+.testimonial-stars{color:var(--amber);margin-bottom:10px;font-size:14px;letter-spacing:2px}
+.testimonial-text{font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:14px}
+.testimonial-author{display:flex;align-items:center;gap:10px}
+.author-avatar{width:36px;height:36px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--accent2)}
+.author-name{font-size:13px;font-weight:600}
+.author-role{font-size:11px;color:var(--text3)}
+
+/* CTA */
+.cta-section{padding:60px 20px;text-align:center;position:relative;overflow:hidden}
+.cta-section::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:400px;height:300px;background:radial-gradient(ellipse,rgba(124,58,237,0.18),transparent 70%);pointer-events:none}
+.cta-section h2{font-size:clamp(24px,6vw,36px);font-weight:800;margin-bottom:14px}
+.cta-section p{color:var(--text2);font-size:15px;margin-bottom:28px;max-width:320px;margin-left:auto;margin-right:auto}
+
+/* FOOTER */
+.footer{padding:40px 20px 24px;border-top:1px solid var(--border)}
+.footer-logo{font-size:18px;font-weight:700;background:linear-gradient(135deg,var(--accent2),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px}
+.footer-desc{font-size:13px;color:var(--text3);margin-bottom:28px;line-height:1.6}
+.footer-links{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:28px}
+.footer-col h4{font-size:12px;font-weight:600;color:var(--text);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px}
+.footer-link{display:block;color:var(--text3);font-size:13px;margin-bottom:8px;text-decoration:none;cursor:pointer;transition:color 0.15s}
+.footer-link:hover{color:var(--text2)}
+.footer-bottom{border-top:1px solid var(--border);padding-top:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.footer-copy{font-size:12px;color:var(--text3)}
+.footer-social{display:flex;gap:10px}
+.social-btn{width:32px;height:32px;border-radius:var(--r);background:var(--bg2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text3);font-size:15px;transition:var(--transition)}
+.social-btn:hover{border-color:var(--border2);color:var(--text)}
+
+/* ===== EDITOR ===== */
+.editor-view{display:none;flex-direction:column;height:100vh;padding-top:0!important}
+.editor-view.active{display:flex}
+.editor-topbar{height:48px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 12px;gap:8px;flex-shrink:0;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.editor-topbar-left{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.editor-topbar-right{display:flex;align-items:center;gap:6px;margin-left:auto;flex-shrink:0}
+.tb-btn{background:none;border:1px solid transparent;color:var(--text2);padding:6px 10px;border-radius:var(--r);cursor:pointer;font-size:12px;display:flex;align-items:center;gap:5px;white-space:nowrap;transition:var(--transition)}
+.tb-btn:hover{background:var(--bg3);color:var(--text);border-color:var(--border)}
+.tb-btn.active{background:var(--accent-bg);color:var(--accent3);border-color:rgba(124,58,237,0.2)}
+.tb-btn.publish{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tb-btn.publish:hover{background:var(--accent2)}
+.tb-divider{width:1px;height:20px;background:var(--border);flex-shrink:0}
+.editor-body{display:flex;flex:1;overflow:hidden}
+.editor-sidebar-left{width:52px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:4px;flex-shrink:0;overflow-y:auto}
+.sidebar-icon{width:40px;height:40px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text3);font-size:18px;transition:var(--transition);flex-shrink:0}
+.sidebar-icon:hover{background:var(--bg3);color:var(--text2)}
+.sidebar-icon.active{background:var(--accent-bg);color:var(--accent3)}
+.left-panel{width:240px;background:var(--bg2);border-right:1px solid var(--border);flex-shrink:0;overflow-y:auto;display:flex;flex-direction:column}
+.panel-header{padding:12px 14px;border-bottom:1px solid var(--border);font-size:12px;font-weight:600;color:var(--text2);display:flex;align-items:center;justify-content:space-between}
+.panel-search{padding:10px 12px;border-bottom:1px solid var(--border)}
+.panel-search input{width:100%;background:var(--bg);border:1px solid var(--border2);color:var(--text);border-radius:var(--r);padding:7px 10px;font-size:12px;outline:none}
+.panel-search input::placeholder{color:var(--text3)}
+.panel-search input:focus{border-color:var(--accent)}
+.comp-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px}
+.comp-item{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:10px 8px;cursor:grab;text-align:center;transition:var(--transition)}
+.comp-item:hover{border-color:var(--border2);background:var(--bg4);transform:scale(1.02)}
+.comp-item:active{cursor:grabbing;transform:scale(0.98)}
+.comp-item i{display:block;font-size:20px;color:var(--text2);margin-bottom:5px;font-style:normal}
+.comp-item span{font-size:10px;color:var(--text3)}
+.layer-list{display:flex;flex-direction:column}
+.layer-item{display:flex;align-items:center;gap:8px;padding:8px 12px;cursor:pointer;transition:var(--transition);border-bottom:1px solid rgba(42,42,64,0.5)}
+.layer-item:hover{background:var(--bg3)}
+.layer-item.selected{background:var(--accent-bg);border-left:2px solid var(--accent)}
+.layer-indent{width:16px;flex-shrink:0}
+.layer-icon{font-size:14px;color:var(--text3)}
+.layer-name{flex:1;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.layer-actions{display:flex;gap:4px;opacity:0}
+.layer-item:hover .layer-actions{opacity:1}
+.layer-action{background:none;border:none;color:var(--text3);cursor:pointer;font-size:13px;padding:2px}
+.layer-action:hover{color:var(--text)}
+.editor-canvas{flex:1;overflow:auto;background:var(--bg);position:relative}
+.canvas-bg{background-image:linear-gradient(rgba(255,255,255,0.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.015) 1px,transparent 1px);background-size:24px 24px;min-height:100%;min-width:100%;position:relative;display:flex;align-items:flex-start;justify-content:center;padding:40px 24px}
+.canvas-page{background:#fff;width:100%;max-width:375px;min-height:600px;border-radius:var(--r2);position:relative;box-shadow:0 0 0 1px rgba(255,255,255,0.1),0 20px 60px rgba(0,0,0,0.5);overflow:hidden}
+.page-el{position:relative;width:100%;cursor:pointer;transition:outline 0.1s}
+.page-el:hover{outline:2px dashed var(--accent);outline-offset:2px}
+.page-el.selected{outline:2px solid var(--accent);outline-offset:2px}
+.right-panel{width:240px;background:var(--bg2);border-left:1px solid var(--border);flex-shrink:0;overflow-y:auto;display:flex;flex-direction:column}
+.right-tabs{display:flex;border-bottom:1px solid var(--border);overflow-x:auto}
+.right-tab{padding:9px 12px;font-size:11px;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:var(--transition)}
+.right-tab.active{color:var(--accent3);border-bottom-color:var(--accent)}
+.right-tab:hover:not(.active){color:var(--text2)}
+.prop-section{padding:14px}
+.prop-section+.prop-section{border-top:1px solid var(--border)}
+.prop-label{font-size:11px;color:var(--text3);margin-bottom:8px;font-weight:500;text-transform:uppercase;letter-spacing:0.5px}
+.prop-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.prop-row label{font-size:11px;color:var(--text3);width:60px;flex-shrink:0}
+.prop-input{flex:1;background:var(--bg);border:1px solid var(--border2);color:var(--text);border-radius:var(--r);padding:5px 8px;font-size:12px;outline:none}
+.prop-input:focus{border-color:var(--accent)}
+select.prop-input{padding:5px 8px}
+.color-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.color-swatch{width:22px;height:22px;border-radius:4px;cursor:pointer;border:2px solid transparent;transition:var(--transition)}
+.color-swatch.selected{border-color:#fff;transform:scale(1.1)}
+.prop-btn-row{display:flex;gap:6px}
+.prop-btn{flex:1;background:var(--bg3);border:1px solid var(--border);color:var(--text2);padding:6px;border-radius:var(--r);cursor:pointer;font-size:11px;text-align:center;transition:var(--transition)}
+.prop-btn:hover{background:var(--bg4);color:var(--text)}
+.prop-btn.active{background:var(--accent-bg);border-color:rgba(124,58,237,0.4);color:var(--accent3)}
+.bottom-panel{height:180px;background:var(--bg2);border-top:1px solid var(--border);flex-shrink:0}
+.bottom-tabs{display:flex;border-bottom:1px solid var(--border);overflow-x:auto}
+.bottom-tab{padding:8px 14px;font-size:11px;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:var(--transition)}
+.bottom-tab.active{color:var(--accent3);border-bottom-color:var(--accent)}
+.bottom-tab:hover:not(.active){color:var(--text2)}
+.bottom-content{padding:10px 14px;height:140px;overflow:auto}
+.code-editor{font-family:'SF Mono',Monaco,Menlo,monospace;font-size:11px;color:var(--text2);line-height:1.7}
+.code-keyword{color:#c792ea}.code-string{color:#c3e88d}.code-comment{color:#546e7a}.code-tag{color:#f07178}.code-attr{color:#ffcb6b}
+.ai-assistant{padding:10px}
+.ai-assistant-input{width:100%;background:var(--bg);border:1px solid var(--border2);color:var(--text);border-radius:var(--r);padding:8px 10px;font-size:12px;outline:none;resize:none;height:60px}
+.ai-assistant-input:focus{border-color:var(--accent)}
+.ai-quick-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.ai-quick{background:var(--bg3);border:1px solid var(--border);color:var(--text2);padding:4px 8px;border-radius:20px;font-size:10px;cursor:pointer;transition:var(--transition)}
+.ai-quick:hover{border-color:var(--accent2);color:var(--accent3)}
+
+/* ADMIN */
+.admin-view{display:none;flex-direction:column;min-height:100vh;padding-top:56px}
+.admin-view.active{display:flex}
+.admin-sidebar{background:var(--bg2);border-bottom:1px solid var(--border);overflow-x:auto}
+.admin-sidebar-inner{display:flex;padding:0 16px}
+.admin-nav-item{display:flex;align-items:center;gap:6px;padding:12px 14px;color:var(--text3);cursor:pointer;font-size:13px;border-bottom:2px solid transparent;white-space:nowrap;transition:var(--transition)}
+.admin-nav-item:hover{color:var(--text2)}
+.admin-nav-item.active{color:var(--accent3);border-bottom-color:var(--accent)}
+.admin-content{padding:20px 16px;flex:1}
+.admin-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.admin-title{font-size:20px;font-weight:700}
+.admin-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.admin-stat{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:16px}
+.admin-stat-num{font-size:24px;font-weight:700}
+.admin-stat-label{font-size:11px;color:var(--text3);margin-top:2px}
+.admin-stat-trend{font-size:11px;margin-top:4px}
+.trend-up{color:var(--green)}.trend-down{color:var(--red)}
+.admin-table{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden}
+.admin-table-header{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.admin-table-title{font-size:13px;font-weight:600}
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:400px}
+thead{background:var(--bg3)}
+th{padding:10px 14px;text-align:left;font-size:11px;color:var(--text3);font-weight:500;text-transform:uppercase;letter-spacing:0.5px}
+td{padding:12px 14px;font-size:12px;border-bottom:1px solid rgba(42,42,64,0.5);color:var(--text2)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg3)}
+.status-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:600}
+.status-active{background:var(--green-bg);color:var(--green)}
+.status-pending{background:var(--amber-bg);color:var(--amber)}
+.status-inactive{background:rgba(96,96,160,0.15);color:var(--text3)}
+.chart-container{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:16px;margin-bottom:16px}
+.chart-title{font-size:13px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
+.chart-bar-group{display:flex;flex-direction:column;gap:8px}
+.chart-bar-row{display:flex;align-items:center;gap:8px}
+.chart-bar-label{font-size:11px;color:var(--text3);width:60px;text-align:right;flex-shrink:0}
+.chart-bar-track{flex:1;height:6px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.chart-bar-fill{height:100%;border-radius:3px;transition:width 1s cubic-bezier(0.4,0,0.2,1)}
+.chart-bar-val{font-size:11px;color:var(--text2);width:50px;flex-shrink:0}
+.mini-chart{height:60px;display:flex;align-items:flex-end;gap:3px;padding-top:4px}
+.mini-bar{flex:1;border-radius:3px 3px 0 0;background:var(--accent);opacity:0.7;transition:opacity 0.2s}
+.mini-bar:hover{opacity:1}
+.toggle{width:30px;height:16px;border-radius:8px;background:var(--border2);position:relative;cursor:pointer;transition:background 0.2s;flex-shrink:0}
+.toggle.on{background:var(--accent)}
+.toggle::after{content:'';position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform 0.2s}
+.toggle.on::after{transform:translateX(14px)}
+.plugin-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px}
+.plugin-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:14px;text-align:center;cursor:pointer;transition:var(--transition)}
+.plugin-card:hover{border-color:var(--border2);transform:translateY(-1px)}
+.plugin-icon{font-size:28px;margin-bottom:8px}
+.plugin-name{font-size:12px;font-weight:600;margin-bottom:4px}
+.plugin-cat{font-size:10px;color:var(--text3)}
+.plugin-toggle{display:flex;justify-content:flex-end;margin-top:8px}
+.seo-meter{margin:10px 0}
+.seo-score{display:flex;align-items:center;justify-content:center;width:70px;height:70px;border-radius:50%;background:conic-gradient(var(--green) 0% 82%,var(--bg3) 82%);margin:0 auto 10px;font-size:18px;font-weight:700;box-shadow:inset 0 0 0 5px var(--bg2)}
+.seo-checks{display:flex;flex-direction:column;gap:6px}
+.seo-check{display:flex;align-items:flex-start;gap:8px;font-size:11px;color:var(--text2)}
+.seo-check i{font-size:14px;flex-shrink:0;margin-top:1px;font-style:normal}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--bg2);border:1px solid var(--border2);color:var(--text);padding:10px 18px;border-radius:var(--r2);font-size:13px;z-index:200;transition:transform 0.3s cubic-bezier(0.4,0,0.2,1);white-space:nowrap;box-shadow:var(--shadow);display:flex;align-items:center;gap:8px}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* Responsive */
+@media(max-width:640px){
+  .left-panel,.right-panel{display:none}
+  .left-panel.mobile-open,.right-panel.mobile-open{display:flex;position:fixed;top:96px;bottom:0;z-index:80;box-shadow:4px 0 20px rgba(0,0,0,0.5)}
+  .left-panel.mobile-open{left:52px;right:52px}
+  .right-panel.mobile-open{right:0;left:52px}
+  .bottom-panel{max-height:200px}
+  .admin-stats{grid-template-columns:1fr 1fr}
+}
+@media(min-width:641px){
+  .features-grid{grid-template-columns:1fr 1fr}
+  .pricing-grid{flex-direction:row;flex-wrap:wrap}
+  .price-card{flex:1;min-width:200px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAVIGATION -->
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="nav-logo">Craft<span>Flow</span></div>
+    <button class="nav-btn" onclick="showView('editor')">Open Editor</button>
+    <button class="nav-hamburger" onclick="toggleMenu()" aria-label="Open menu" id="menuBtn">
+      <span id="h1"></span><span id="h2"></span><span id="h3"></span>
+    </button>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-nav-item" onclick="showView('landing');toggleMenu()">Home</button>
+  <button class="mobile-nav-item" onclick="showView('editor');toggleMenu()">Visual Editor</button>
+  <button class="mobile-nav-item" onclick="showView('admin');toggleMenu()">Admin Panel</button>
+  <button class="mobile-nav-item" onclick="toggleMenu()">Features</button>
+  <button class="mobile-nav-item" onclick="toggleMenu()">Pricing</button>
+  <button class="mobile-nav-item" onclick="toggleMenu()">Blog</button>
+  <div class="mobile-menu-cta">
+    <button class="nav-btn" onclick="toggleMenu()">Sign in</button>
+    <button class="nav-btn primary" onclick="showView('editor');toggleMenu()">Start building free</button>
+  </div>
+</div>
+
+<!-- ===== LANDING PAGE ===== -->
+<div class="view active" id="view-landing">
+  <section class="hero">
+    <div class="hero-eyebrow">✦ AI-Powered Website Builder</div>
+    <h1>Build stunning websites <span class="grad">10× faster</span> with AI</h1>
+    <p>A professional visual editor with drag-and-drop, AI generation, and one-click publishing. No code required.</p>
+    <div class="hero-actions">
+      <button class="btn btn-primary" onclick="showView('editor')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 7h4M7 12h10M7 17h7"/></svg>
+        Start building free
+      </button>
+      <button class="btn btn-outline" onclick="document.getElementById('preview').scrollIntoView({behavior:'smooth'})">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Watch demo
+      </button>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num">50K+</div><div class="stat-label">Websites built</div></div>
+      <div class="stat"><div class="stat-num">4.9★</div><div class="stat-label">Average rating</div></div>
+      <div class="stat"><div class="stat-num">10min</div><div class="stat-label">To first publish</div></div>
+    </div>
+  </section>
+
+  <div id="preview" class="editor-preview">
+    <div class="preview-frame">
+      <div class="preview-toolbar">
+        <div class="dot" style="background:#ef4444"></div>
+        <div class="dot" style="background:#f59e0b"></div>
+        <div class="dot" style="background:#10b981"></div>
+        <div style="flex:1;overflow:hidden">
+          <div class="preview-tabs">
+            <button class="preview-tab active">Design</button>
+            <button class="preview-tab">Layers</button>
+            <button class="preview-tab">Assets</button>
+            <button class="preview-tab">AI</button>
+          </div>
+        </div>
+      </div>
+      <div class="preview-canvas">
+        <div class="canvas-grid"></div>
+        <div class="canvas-element el-selected canvas-el-hero">
+          <h3 style="color:#f0f0f8">Hero Section</h3>
+          <p style="font-size:11px;color:#a0a0c0">Click to edit. Drag to reposition.</p>
+          <div style="margin-top:10px;display:flex;gap:8px">
+            <div style="background:var(--accent);color:#fff;padding:5px 12px;border-radius:6px;font-size:10px;font-weight:600">Get started</div>
+            <div style="background:rgba(255,255,255,0.1);color:var(--text2);padding:5px 12px;border-radius:6px;font-size:10px">Learn more</div>
+          </div>
+          <div class="el-handle"></div>
+        </div>
+        <div class="canvas-element canvas-el-card" style="font-size:11px;color:var(--text2)">
+          <div style="width:24px;height:24px;background:var(--accent-bg);border-radius:6px;margin-bottom:6px;display:flex;align-items:center;justify-content:center">✦</div>
+          Feature card
+        </div>
+        <div class="canvas-element canvas-el-card2" style="font-size:11px;color:var(--text2)">
+          <div style="width:24px;height:24px;background:var(--green-bg);border-radius:6px;margin-bottom:6px;display:flex;align-items:center;justify-content:center">⚡</div>
+          Analytics
+        </div>
+        <div class="snap-line"></div>
+        <div class="canvas-element canvas-el-btn">CTA Button</div>
+        <div class="canvas-element canvas-el-text">Text block</div>
+      </div>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="section-label">Core features</div>
+    <div class="section-title">Everything you need to build professionally</div>
+    <div class="section-desc">A complete toolkit — from drag-and-drop editing to advanced animations and AI generation.</div>
+    <div class="features-grid">
+      <div class="feature-card"><div class="feature-icon" style="background:var(--accent-bg)">🖱️</div><h3>Visual Drag & Drop</h3><p>Infinite canvas with smart snapping, alignment guides, and pixel-perfect positioning. Multi-select, group, and nest any element.</p></div>
+      <div class="feature-card"><div class="feature-icon" style="background:var(--green-bg)">🤖</div><h3>AI Generation</h3><p>Generate complete websites, landing pages, copy, images, and layouts from a single prompt. Edit everything visually afterward.</p></div>
+      <div class="feature-card"><div class="feature-icon" style="background:var(--blue-bg)">📱</div><h3>Responsive Design</h3><p>Design for mobile, tablet, and desktop simultaneously. Smart breakpoints and Flexbox/Grid layouts built in.</p></div>
+      <div class="feature-card"><div class="feature-icon" style="background:var(--amber-bg)">⚡</div><h3>Instant Publishing</h3><p>Publish to our CDN with one click. Export clean HTML, CSS, React, or Next.js code. Lighthouse score above 95 guaranteed.</p></div>
+      <div class="feature-card"><div class="feature-icon" style="background:rgba(232,121,249,0.12)">🎨</div><h3>Design System</h3><p>Variables, themes, reusable components, and a full asset library. Keep your brand consistent across every page.</p></div>
+      <div class="feature-card"><div class="feature-icon" style="background:var(--green-bg)">🔗</div><h3>CMS & Ecommerce</h3><p>Built-in CMS with dynamic content, collections, and a full ecommerce engine with products, carts, and checkout.</p></div>
+    </div>
+  </section>
+
+  <section class="ai-section">
+    <div class="section-label">AI Features</div>
+    <div class="section-title">Describe it. <span class="grad">Build it instantly.</span></div>
+    <div class="section-desc">CraftFlow AI understands design context and generates entire pages, sections, or individual elements from natural language.</div>
+    <div class="ai-demo">
+      <div class="ai-demo-header">
+        <div class="ai-avatar">CF</div>
+        <div>
+          <div style="font-size:13px;font-weight:600">CraftFlow AI</div>
+          <div style="font-size:11px;color:var(--green);display:flex;align-items:center;gap:4px"><span style="width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block"></span>Online</div>
+        </div>
+      </div>
+      <div class="ai-chat" id="aiChat">
+        <div class="chat-msg ai">Hi! I can generate entire websites, landing pages, sections, or copy for you. What would you like to build today?</div>
+      </div>
+      <div class="ai-tags">
+        <span class="ai-tag" onclick="sendAiMsg('Generate a SaaS landing page')">SaaS landing page</span>
+        <span class="ai-tag" onclick="sendAiMsg('Create a portfolio site')">Portfolio site</span>
+        <span class="ai-tag" onclick="sendAiMsg('Rewrite my hero copy')">Rewrite hero copy</span>
+        <span class="ai-tag" onclick="sendAiMsg('Improve my SEO')">Improve SEO</span>
+      </div>
+      <div class="ai-input-row">
+        <input class="ai-input" id="aiInput" placeholder="Describe what you want to build..." onkeydown="if(event.key==='Enter')sendAiFromInput()">
+        <button class="ai-send" onclick="sendAiFromInput()">↑</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-label">Pricing</div>
+    <div class="section-title">Simple, transparent pricing</div>
+    <div class="section-desc">Start free. Scale as you grow. No hidden fees.</div>
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div class="price-name">Starter</div>
+        <div class="price-amount">$0<span>/mo</span></div>
+        <div class="price-desc">Perfect for personal projects</div>
+        <div class="price-features">
+          <div class="price-feature"><i>✓</i> 3 websites</div>
+          <div class="price-feature"><i>✓</i> AI generation (10/mo)</div>
+          <div class="price-feature"><i>✓</i> craftflow.io subdomain</div>
+          <div class="price-feature"><i>✓</i> 1GB storage</div>
+        </div>
+        <button class="btn btn-outline" style="width:100%">Get started free</button>
+      </div>
+      <div class="price-card featured">
+        <div class="price-badge">MOST POPULAR</div>
+        <div class="price-name">Pro</div>
+        <div class="price-amount">$19<span>/mo</span></div>
+        <div class="price-desc">For professionals & freelancers</div>
+        <div class="price-features">
+          <div class="price-feature"><i>✓</i> Unlimited websites</div>
+          <div class="price-feature"><i>✓</i> Unlimited AI generation</div>
+          <div class="price-feature"><i>✓</i> Custom domains</div>
+          <div class="price-feature"><i>✓</i> 50GB storage</div>
+          <div class="price-feature"><i>✓</i> CMS & Ecommerce</div>
+          <div class="price-feature"><i>✓</i> Code export (React, Next.js)</div>
+        </div>
+        <button class="btn btn-primary" style="width:100%" onclick="showView('editor')">Start Pro trial</button>
+      </div>
+      <div class="price-card">
+        <div class="price-name">Enterprise</div>
+        <div class="price-amount">$99<span>/mo</span></div>
+        <div class="price-desc">For teams & agencies</div>
+        <div class="price-features">
+          <div class="price-feature"><i>✓</i> Everything in Pro</div>
+          <div class="price-feature"><i>✓</i> Team collaboration</div>
+          <div class="price-feature"><i>✓</i> White-label</div>
+          <div class="price-feature"><i>✓</i> Priority support</div>
+          <div class="price-feature"><i>✓</i> SSO & audit logs</div>
+          <div class="price-feature"><i>✓</i> SLA guarantee</div>
+        </div>
+        <button class="btn btn-outline" style="width:100%">Contact sales</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="section-label">Testimonials</div>
+    <div class="section-title">Loved by designers & developers</div>
+    <div class="testimonials">
+      <div class="testimonial">
+        <div class="testimonial-stars">★★★★★</div>
+        <div class="testimonial-text">"CraftFlow replaced three tools for our agency. The AI generation saves us 10+ hours per client project and the output quality is stunning."</div>
+        <div class="testimonial-author"><div class="author-avatar">AK</div><div><div class="author-name">Alex Kim</div><div class="author-role">Creative Director, Studio Pixel</div></div></div>
+      </div>
+      <div class="testimonial">
+        <div class="testimonial-stars">★★★★★</div>
+        <div class="testimonial-text">"Finally a builder that generates clean, exportable React code. I design in CraftFlow and hand off perfect components to dev."</div>
+        <div class="testimonial-author"><div class="author-avatar">SR</div><div><div class="author-name">Sofia Rodriguez</div><div class="author-role">Product Designer, TechCorp</div></div></div>
+      </div>
+      <div class="testimonial">
+        <div class="testimonial-stars">★★★★★</div>
+        <div class="testimonial-text">"The SEO tools and Lighthouse optimisation are incredible. Every site I publish scores 97+ and ranks within weeks."</div>
+        <div class="testimonial-author"><div class="author-avatar">MP</div><div><div class="author-name">Marcus Patel</div><div class="author-role">SEO Consultant</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <h2>Start building your next website today</h2>
+    <p>Join 50,000+ creators who build with CraftFlow. Free forever, no credit card required.</p>
+    <button class="btn btn-primary" onclick="showView('editor')" style="margin:0 auto;max-width:260px;width:100%">Open the editor free →</button>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-logo">CraftFlow</div>
+    <div class="footer-desc">The AI-powered visual website builder for modern creators, designers, and developers.</div>
+    <div class="footer-links">
+      <div class="footer-col"><h4>Product</h4><a class="footer-link" onclick="showView('editor')">Visual Editor</a><a class="footer-link">AI Features</a><a class="footer-link">Templates</a><a class="footer-link">Integrations</a><a class="footer-link">Pricing</a></div>
+      <div class="footer-col"><h4>Company</h4><a class="footer-link">About</a><a class="footer-link">Blog</a><a class="footer-link">Careers</a><a class="footer-link">Press</a><a class="footer-link" onclick="showView('admin')">Admin</a></div>
+      <div class="footer-col"><h4>Support</h4><a class="footer-link">Documentation</a><a class="footer-link">Community</a><a class="footer-link">Status</a><a class="footer-link">Contact</a></div>
+      <div class="footer-col"><h4>Legal</h4><a class="footer-link">Privacy</a><a class="footer-link">Terms</a><a class="footer-link">Cookies</a><a class="footer-link">GDPR</a></div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2026 CraftFlow. All rights reserved.</div>
+      <div class="footer-social">
+        <div class="social-btn">𝕏</div>
+        <div class="social-btn">in</div>
+        <div class="social-btn">gh</div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ===== EDITOR VIEW ===== -->
+<div class="view editor-view" id="view-editor">
+  <div class="editor-topbar">
+    <div class="editor-topbar-left">
+      <button class="tb-btn" onclick="showView('landing')" title="Back to home">← Back</button>
+      <div style="font-size:13px;font-weight:600;color:var(--text)">my-landing-page</div>
+      <div style="font-size:11px;color:var(--green);background:var(--green-bg);padding:2px 8px;border-radius:20px">Saved</div>
+    </div>
+    <div class="editor-topbar-right">
+      <button class="tb-btn" onclick="editorAction('undo')" title="Undo">↩</button>
+      <button class="tb-btn" onclick="editorAction('redo')" title="Redo">↪</button>
+      <div class="tb-divider"></div>
+      <button class="tb-btn active" onclick="setBreakpoint('mobile',this)" title="Mobile">📱</button>
+      <button class="tb-btn" onclick="setBreakpoint('tablet',this)" title="Tablet">▭</button>
+      <button class="tb-btn" onclick="setBreakpoint('desktop',this)" title="Desktop">🖥️</button>
+      <div class="tb-divider"></div>
+      <button class="tb-btn" onclick="editorAction('preview')">Preview</button>
+      <button class="tb-btn publish" onclick="editorAction('publish')">Publish</button>
+    </div>
+  </div>
+
+  <div class="editor-body">
+    <div class="editor-sidebar-left">
+      <div class="sidebar-icon active" onclick="toggleLeftPanel('pages',this)" title="Pages">📄</div>
+      <div class="sidebar-icon" onclick="toggleLeftPanel('layers',this)" title="Layers">🗂️</div>
+      <div class="sidebar-icon" onclick="toggleLeftPanel('components',this)" title="Components">🧩</div>
+      <div class="sidebar-icon" onclick="toggleLeftPanel('assets',this)" title="Assets">🖼️</div>
+      <div class="sidebar-icon" onclick="toggleLeftPanel('cms',this)" title="CMS" style="margin-top:auto">🗄️</div>
+      <div class="sidebar-icon" onclick="toggleLeftPanel('plugins',this)" title="Plugins">🔌</div>
+    </div>
+
+    <div class="left-panel" id="leftPanel">
+      <div id="panel-pages">
+        <div class="panel-header">Pages <button style="background:none;border:none;color:var(--accent2);cursor:pointer;font-size:18px" onclick="showToast('📄 New page added')">+</button></div>
+        <div style="padding:6px;display:flex;flex-direction:column;gap:1px">
+          <div class="layer-item selected"><span class="layer-icon">🏠</span><span class="layer-name">Home</span></div>
+          <div class="layer-item" onclick="showToast('📄 Switched to About')"><span class="layer-icon">📋</span><span class="layer-name">About</span></div>
+          <div class="layer-item" onclick="showToast('📄 Switched to Contact')"><span class="layer-icon">💬</span><span class="layer-name">Contact</span></div>
+          <div class="layer-item" onclick="showToast('📄 Switched to Pricing')"><span class="layer-icon">💰</span><span class="layer-name">Pricing</span></div>
+        </div>
+      </div>
+      <div id="panel-layers" style="display:none">
+        <div class="panel-header">Layers</div>
+        <div class="layer-list">
+          <div class="layer-item selected" onclick="selectEl('hero')"><div class="layer-indent"></div><span class="layer-icon">▣</span><span class="layer-name">Hero Section</span></div>
+          <div class="layer-item" onclick="selectEl('hero')"><div class="layer-indent"></div><div class="layer-indent"></div><span class="layer-icon" style="font-style:normal">T</span><span class="layer-name">Heading</span></div>
+          <div class="layer-item" onclick="selectEl('hero')"><div class="layer-indent"></div><div class="layer-indent"></div><span class="layer-icon" style="font-style:normal">T</span><span class="layer-name">Subtext</span></div>
+          <div class="layer-item" onclick="selectEl('cta')"><div class="layer-indent"></div><div class="layer-indent"></div><span class="layer-icon">⬜</span><span class="layer-name">CTA Button</span></div>
+          <div class="layer-item" onclick="selectEl('features')"><div class="layer-indent"></div><span class="layer-icon">▣</span><span class="layer-name">Features Grid</span></div>
+          <div class="layer-item" onclick="selectEl('features')"><div class="layer-indent"></div><div class="layer-indent"></div><span class="layer-icon">▣</span><span class="layer-name">Feature Card 1</span></div>
+          <div class="layer-item" onclick="selectEl('features')"><div class="layer-indent"></div><div class="layer-indent"></div><span class="layer-icon">▣</span><span class="layer-name">Feature Card 2</span></div>
+          <div class="layer-item" onclick="selectEl('footer')"><div class="layer-indent"></div><span class="layer-icon">▣</span><span class="layer-name">Footer</span></div>
+        </div>
+      </div>
+      <div id="panel-components" style="display:none">
+        <div class="panel-header">Components</div>
+        <div class="panel-search"><input placeholder="Search components..." oninput="filterComponents(this.value)"></div>
+        <div class="comp-grid" id="compGrid">
+          <div class="comp-item" draggable="true" ondragstart="dragComp='Heading'"><i>T</i><span>Heading</span></div>
+          <div class="comp-item" draggable="true" ondragstart="dragComp='Text'"><i>¶</i><span>Text</span></div>
+          <div class="comp-item" draggable="true" ondragstart="dragComp='Button'"><i>⬜</i><span>Button</span></div>
+          <div class="comp-item" draggable="true" ondragstart="dragComp='Image'"><i>🖼</i><span>Image</span></div>
+          <div class="comp-item" draggable="true" ondragstart="dragComp='Section'"><i>▣</i><span>Section</span></div>
+          <div class="comp-item" draggable="true" ondragstart="dragComp='Grid'"><i>⊞</i><span>Grid</span></div>
+          <div class="comp-item" draggable="true" ondragstart="dragComp='Card'"><i>🃏</i><span>Card</span></div>
+          <div class="comp-item" draggable="true" ondragstart="dragComp='Form'"><i>📝</i><span>Form</span></div>
+          <div class="comp-item" draggable="true" ondragstart="dragComp='Input'"><i>▭</i><span>Input</span></div>
+          <div class="comp-item" draggable="true" ondragstart="dragComp='Video'"><i>▶</i><span>Video</span></div>
+          <div class="comp-item" draggable="true" ondragstart="dragComp='Map'"><i>🗺</i><span>Map</span></div>
+          <div class="comp-item" draggable="true" ondragstart="dragComp='Chart'"><i>📊</i><span>Chart</span></div>
+          <div class="comp-item" draggable="true" ondragstart="dragComp='Icon'"><i>★</i><span>Icon</span></div>
+          <div class="comp-item" draggable="true" ondragstart="dragComp='Divider'"><i>—</i><span>Divider</span></div>
+          <div class="comp-item" draggable="true" ondragstart="dragComp='Nav'"><i>☰</i><span>Nav</span></div>
+          <div class="comp-item" draggable="true" ondragstart="dragComp='Footer'"><i>▬</i><span>Footer</span></div>
+        </div>
+      </div>
+      <div id="panel-assets" style="display:none">
+        <div class="panel-header">Assets</div>
+        <div style="padding:30px 20px;text-align:center;color:var(--text3)">
+          <div style="font-size:32px;margin-bottom:10px">🖼️</div>
+          <div style="font-size:12px;margin-bottom:12px">Upload images, SVGs, and videos</div>
+          <button class="btn btn-outline" style="font-size:12px;padding:8px 16px" onclick="showToast('📁 File picker would open here')">Upload files</button>
+        </div>
+      </div>
+      <div id="panel-cms" style="display:none">
+        <div class="panel-header">CMS Collections</div>
+        <div style="display:flex;flex-direction:column;gap:1px;padding:6px">
+          <div class="layer-item"><span class="layer-icon">📰</span><span class="layer-name">Blog Posts</span><span style="font-size:10px;color:var(--text3);margin-left:auto">12</span></div>
+          <div class="layer-item"><span class="layer-icon">👥</span><span class="layer-name">Team</span><span style="font-size:10px;color:var(--text3);margin-left:auto">8</span></div>
+          <div class="layer-item"><span class="layer-icon">🛍️</span><span class="layer-name">Products</span><span style="font-size:10px;color:var(--text3);margin-left:auto">24</span></div>
+          <div class="layer-item"><span class="layer-icon">💬</span><span class="layer-name">Testimonials</span><span style="font-size:10px;color:var(--text3);margin-left:auto">6</span></div>
+        </div>
+        <button class="btn btn-outline" style="margin:10px;font-size:11px;padding:7px 12px;width:calc(100% - 20px)" onclick="showToast('✨ New collection created')">+ New collection</button>
+      </div>
+      <div id="panel-plugins" style="display:none">
+        <div class="panel-header">Plugins</div>
+        <div class="plugin-grid">
+          <div class="plugin-card"><div class="plugin-icon">📊</div><div class="plugin-name">Analytics</div><div class="plugin-cat">Marketing</div><div class="plugin-toggle"><div class="toggle on" onclick="togglePlugin(this)"></div></div></div>
+          <div class="plugin-card"><div class="plugin-icon">💬</div><div class="plugin-name">Chat widget</div><div class="plugin-cat">Support</div><div class="plugin-toggle"><div class="toggle" onclick="togglePlugin(this)"></div></div></div>
+          <div class="plugin-card"><div class="plugin-icon">📧</div><div class="plugin-name">Email forms</div><div class="plugin-cat">Marketing</div><div class="plugin-toggle"><div class="toggle on" onclick="togglePlugin(this)"></div></div></div>
+          <div class="plugin-card"><div class="plugin-icon">🛒</div><div class="plugin-name">Stripe</div><div class="plugin-cat">Payments</div><div class="plugin-toggle"><div class="toggle" onclick="togglePlugin(this)"></div></div></div>
+          <div class="plugin-card"><div class="plugin-icon">🗺️</div><div class="plugin-name">Maps</div><div class="plugin-cat">Embed</div><div class="plugin-toggle"><div class="toggle on" onclick="togglePlugin(this)"></div></div></div>
+          <div class="plugin-card"><div class="plugin-icon">📱</div><div class="plugin-name">Social feed</div><div class="plugin-cat">Social</div><div class="plugin-toggle"><div class="toggle" onclick="togglePlugin(this)"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="editor-canvas" ondragover="event.preventDefault()" ondrop="dropElement(event)">
+      <div class="canvas-bg">
+        <div class="canvas-page" id="canvasPage">
+          <div class="page-el" id="el-hero" onclick="selectEl('hero')" style="background:linear-gradient(135deg,#1a0533,#0d1a40);padding:40px 20px;text-align:center">
+            <div style="font-size:10px;font-weight:600;letter-spacing:1px;color:#9f67ff;margin-bottom:10px;text-transform:uppercase">✦ AI-Powered</div>
+            <h1 contenteditable="true" onclick="event.stopPropagation()" style="font-size:22px;font-weight:800;color:#f0f0f8;line-height:1.2;margin-bottom:10px">Build websites faster with AI</h1>
+            <p contenteditable="true" onclick="event.stopPropagation()" style="font-size:12px;color:#a0a0c0;margin-bottom:16px">Drag, drop, and publish in minutes. No code needed.</p>
+            <div style="display:flex;gap:8px;justify-content:center">
+              <div style="background:#7c3aed;color:#fff;padding:8px 16px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer">Get started →</div>
+              <div style="background:rgba(255,255,255,0.1);color:#fff;padding:8px 16px;border-radius:8px;font-size:12px;cursor:pointer">Learn more</div>
+            </div>
+          </div>
+          <div class="page-el" id="el-features" onclick="selectEl('features')" style="padding:24px 16px;background:#f8f8fc">
+            <div style="font-size:11px;font-weight:600;color:#7c3aed;margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">Features</div>
+            <div style="font-size:17px;font-weight:700;color:#1a1a2e;margin-bottom:12px">Everything you need</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div style="background:#fff;border:1px solid #e5e5f5;border-radius:8px;padding:12px"><div style="font-size:18px;margin-bottom:5px">🚀</div><div style="font-size:11px;font-weight:600;color:#1a1a2e">Fast editor</div><div style="font-size:10px;color:#6060a0;margin-top:2px">Drag and drop any element</div></div>
+              <div style="background:#fff;border:1px solid #e5e5f5;border-radius:8px;padding:12px"><div style="font-size:18px;margin-bottom:5px">🤖</div><div style="font-size:11px;font-weight:600;color:#1a1a2e">AI-powered</div><div style="font-size:10px;color:#6060a0;margin-top:2px">Generate with one prompt</div></div>
+              <div style="background:#fff;border:1px solid #e5e5f5;border-radius:8px;padding:12px"><div style="font-size:18px;margin-bottom:5px">📱</div><div style="font-size:11px;font-weight:600;color:#1a1a2e">Responsive</div><div style="font-size:10px;color:#6060a0;margin-top:2px">Works on all devices</div></div>
+              <div style="background:#fff;border:1px solid #e5e5f5;border-radius:8px;padding:12px"><div style="font-size:18px;margin-bottom:5px">⚡</div><div style="font-size:11px;font-weight:600;color:#1a1a2e">1-click publish</div><div style="font-size:10px;color:#6060a0;margin-top:2px">Go live instantly</div></div>
+            </div>
+          </div>
+          <div class="page-el" id="el-cta" onclick="selectEl('cta')" style="padding:32px 20px;text-align:center;background:linear-gradient(135deg,#7c3aed,#3b82f6)">
+            <div contenteditable="true" onclick="event.stopPropagation()" style="font-size:18px;font-weight:700;color:#fff;margin-bottom:8px">Ready to build?</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-bottom:16px">Join 50,000+ creators today.</div>
+            <div style="background:#fff;color:#7c3aed;display:inline-block;padding:10px 24px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer">Start free →</div>
+          </div>
+          <div class="page-el" id="el-footer" onclick="selectEl('footer')" style="padding:20px 16px;background:#0a0a0f">
+            <div style="font-size:14px;font-weight:700;color:#9f67ff;margin-bottom:6px">CraftFlow</div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px">
+              <span style="font-size:10px;color:#6060a0">Privacy</span>
+              <span style="font-size:10px;color:#6060a0">Terms</span>
+              <span style="font-size:10px;color:#6060a0">Contact</span>
+              <span style="font-size:10px;color:#6060a0">Blog</span>
+            </div>
+            <div style="font-size:10px;color:#3a3a60">© 2026 CraftFlow</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-panel" id="rightPanel">
+      <div class="right-tabs">
+        <div class="right-tab active" onclick="switchRightTab('style',this)">Style</div>
+        <div class="right-tab" onclick="switchRightTab('layout',this)">Layout</div>
+        <div class="right-tab" onclick="switchRightTab('animate',this)">Animate</div>
+        <div class="right-tab" onclick="switchRightTab('seo',this)">SEO</div>
+      </div>
+      <div id="tab-style">
+        <div class="prop-section">
+          <div class="prop-label">Selected: <span id="selectedElName" style="color:var(--accent3)">Hero Section</span></div>
+          <div class="prop-row"><label>Width</label><input class="prop-input" value="100%"></div>
+          <div class="prop-row"><label>Height</label><input class="prop-input" value="auto"></div>
+          <div class="prop-row"><label>Padding</label><input class="prop-input" value="40px 20px"></div>
+        </div>
+        <div class="prop-section">
+          <div class="prop-label">Typography</div>
+          <div class="prop-row"><label>Font</label><select class="prop-input"><option>Inter</option><option>Poppins</option><option>Playfair</option><option>Roboto</option></select></div>
+          <div class="prop-row"><label>Size</label><input class="prop-input" value="14px"></div>
+          <div class="prop-row"><label>Weight</label><input class="prop-input" value="400"></div>
+          <div class="prop-btn-row">
+            <button class="prop-btn active" onclick="showToast('Bold toggled')">B</button>
+            <button class="prop-btn" onclick="showToast('Italic toggled')"><i>I</i></button>
+            <button class="prop-btn" onclick="showToast('Underline toggled')"><u>U</u></button>
+            <button class="prop-btn" onclick="showToast('Align left')">⇤</button>
+            <button class="prop-btn" onclick="showToast('Align center')">≡</button>
+            <button class="prop-btn" onclick="showToast('Align right')">⇥</button>
+          </div>
+        </div>
+        <div class="prop-section">
+          <div class="prop-label">Background</div>
+          <div class="color-row">
+            <div class="color-swatch selected" style="background:#7c3aed" onclick="selectColor(this,'#7c3aed')"></div>
+            <div class="color-swatch" style="background:#3b82f6" onclick="selectColor(this,'#3b82f6')"></div>
+            <div class="color-swatch" style="background:#10b981" onclick="selectColor(this,'#10b981')"></div>
+            <div class="color-swatch" style="background:#f59e0b" onclick="selectColor(this,'#f59e0b')"></div>
+            <div class="color-swatch" style="background:#ef4444" onclick="selectColor(this,'#ef4444')"></div>
+            <div class="color-swatch" style="background:#f0f0f8" onclick="selectColor(this,'#f0f0f8')"></div>
+            <div class="color-swatch" style="background:#0a0a0f;border:1px solid var(--border)" onclick="selectColor(this,'#0a0a0f')"></div>
+            <input type="color" style="width:22px;height:22px;border:none;padding:0;cursor:pointer;border-radius:4px" oninput="showToast('🎨 Custom color: '+this.value)">
+          </div>
+        </div>
+        <div class="prop-section">
+          <div class="prop-label">Border</div>
+          <div class="prop-row"><label>Width</label><input class="prop-input" value="0px"></div>
+          <div class="prop-row"><label>Radius</label><input class="prop-input" value="8px"></div>
+        </div>
+        <div class="prop-section">
+          <div class="prop-label">Shadow</div>
+          <div class="prop-btn-row">
+            <button class="prop-btn" onclick="showToast('Shadow: none')">None</button>
+            <button class="prop-btn" onclick="showToast('Shadow: SM')">SM</button>
+            <button class="prop-btn active" onclick="showToast('Shadow: MD')">MD</button>
+            <button class="prop-btn" onclick="showToast('Shadow: LG')">LG</button>
+          </div>
+        </div>
+        <div class="prop-section">
+          <div class="prop-label">AI Actions</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <button class="prop-btn" onclick="showToast('🤖 AI is rewriting your copy...')" style="text-align:left;padding:8px">🤖 Rewrite copy</button>
+            <button class="prop-btn" onclick="showToast('✨ AI is improving your design...')" style="text-align:left;padding:8px">✨ Improve design</button>
+            <button class="prop-btn" onclick="showToast('♿ Checking accessibility...')" style="text-align:left;padding:8px">♿ Check accessibility</button>
+          </div>
+        </div>
+      </div>
+      <div id="tab-layout" style="display:none">
+        <div class="prop-section">
+          <div class="prop-label">Display</div>
+          <div class="prop-btn-row">
+            <button class="prop-btn active">Block</button>
+            <button class="prop-btn">Flex</button>
+            <button class="prop-btn">Grid</button>
+          </div>
+        </div>
+        <div class="prop-section">
+          <div class="prop-label">Position</div>
+          <div class="prop-row"><label>X</label><input class="prop-input" value="0px"></div>
+          <div class="prop-row"><label>Y</label><input class="prop-input" value="0px"></div>
+          <div class="prop-row"><label>Z-index</label><input class="prop-input" value="auto"></div>
+        </div>
+        <div class="prop-section">
+          <div class="prop-label">Spacing</div>
+          <div class="prop-row"><label>Margin</label><input class="prop-input" value="0px"></div>
+          <div class="prop-row"><label>Padding</label><input class="prop-input" value="40px 20px"></div>
+          <div class="prop-row"><label>Gap</label><input class="prop-input" value="16px"></div>
+        </div>
+        <div class="prop-section">
+          <div class="prop-label">Breakpoints</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px"><span style="color:var(--text3)">📱 Mobile</span><span style="color:var(--green)">Active</span></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px"><span style="color:var(--text3)">📲 Tablet</span><button class="prop-btn" style="width:auto;padding:3px 8px" onclick="showToast('Tablet view')">Edit</button></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px"><span style="color:var(--text3)">🖥️ Desktop</span><button class="prop-btn" style="width:auto;padding:3px 8px" onclick="showToast('Desktop view')">Edit</button></div>
+          </div>
+        </div>
+      </div>
+      <div id="tab-animate" style="display:none">
+        <div class="prop-section">
+          <div class="prop-label">Entrance animation</div>
+          <select class="prop-input" style="width:100%;padding:7px 8px;margin-bottom:8px"><option>Fade in</option><option>Slide up</option><option>Slide left</option><option>Scale in</option><option>None</option></select>
+          <div class="prop-row"><label>Delay</label><input class="prop-input" value="0ms"></div>
+          <div class="prop-row"><label>Duration</label><input class="prop-input" value="400ms"></div>
+        </div>
+        <div class="prop-section">
+          <div class="prop-label">Scroll trigger</div>
+          <div class="prop-btn-row"><button class="prop-btn">Off</button><button class="prop-btn active">On enter</button></div>
+        </div>
+        <div class="prop-section">
+          <div class="prop-label">Interactions</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <button class="prop-btn" style="text-align:left;padding:8px" onclick="showToast('✨ Hover interaction added')">+ On hover</button>
+            <button class="prop-btn" style="text-align:left;padding:8px" onclick="showToast('✨ Click interaction added')">+ On click</button>
+            <button class="prop-btn" style="text-align:left;padding:8px" onclick="showToast('✨ Scroll interaction added')">+ On scroll</button>
+          </div>
+        </div>
+      </div>
+      <div id="tab-seo" style="display:none">
+        <div class="prop-section">
+          <div class="prop-label">SEO Score</div>
+          <div class="seo-meter">
+            <div class="seo-score">82</div>
+            <div style="text-align:center;font-size:11px;color:var(--text3)">Good — 3 issues found</div>
+          </div>
+          <div class="seo-checks">
+            <div class="seo-check"><i style="color:var(--green)">✓</i><span>Title tag set</span></div>
+            <div class="seo-check"><i style="color:var(--green)">✓</i><span>Meta description present</span></div>
+            <div class="seo-check"><i style="color:var(--amber)">⚠</i><span>Missing alt text on 2 images</span></div>
+            <div class="seo-check"><i style="color:var(--amber)">⚠</i><span>No canonical URL set</span></div>
+            <div class="seo-check"><i style="color:var(--green)">✓</i><span>Open Graph tags present</span></div>
+            <div class="seo-check"><i style="color:var(--red)">✗</i><span>Missing structured data</span></div>
+          </div>
+          <button class="btn btn-outline" style="font-size:11px;padding:8px;width:100%;margin-top:12px" onclick="showToast('🤖 AI fixing SEO issues...')">🤖 Auto-fix with AI</button>
+        </div>
+        <div class="prop-section">
+          <div class="prop-label">Meta</div>
+          <div class="prop-row"><label>Title</label><input class="prop-input" value="Build fast with CraftFlow"></div>
+          <div style="margin-bottom:8px"><label style="font-size:11px;color:var(--text3);display:block;margin-bottom:4px">Description</label><textarea class="prop-input" style="height:60px;resize:none;padding:5px 8px;width:100%">AI website builder — build and publish in minutes.</textarea></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-panel">
+    <div class="bottom-tabs">
+      <div class="bottom-tab active" onclick="switchBottomTab('html',this)">HTML</div>
+      <div class="bottom-tab" onclick="switchBottomTab('css',this)">CSS</div>
+      <div class="bottom-tab" onclick="switchBottomTab('js',this)">JS</div>
+      <div class="bottom-tab" onclick="switchBottomTab('ai',this)">AI Assistant</div>
+      <div class="bottom-tab" onclick="switchBottomTab('console',this)">Console</div>
+    </div>
+    <div class="bottom-content">
+      <div id="btab-html" class="code-editor"><span class="code-tag">&lt;section</span> <span class="code-attr">class</span>=<span class="code-string">"hero"</span><span class="code-tag">&gt;</span><br>&nbsp;&nbsp;<span class="code-tag">&lt;div</span> <span class="code-attr">class</span>=<span class="code-string">"eyebrow"</span><span class="code-tag">&gt;</span>✦ AI-Powered<span class="code-tag">&lt;/div&gt;</span><br>&nbsp;&nbsp;<span class="code-tag">&lt;h1&gt;</span>Build websites faster with AI<span class="code-tag">&lt;/h1&gt;</span><br>&nbsp;&nbsp;<span class="code-tag">&lt;p&gt;</span>Drag, drop, and publish in minutes.<span class="code-tag">&lt;/p&gt;</span><br>&nbsp;&nbsp;<span class="code-tag">&lt;div</span> <span class="code-attr">class</span>=<span class="code-string">"actions"</span><span class="code-tag">&gt;</span><br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-tag">&lt;button</span> <span class="code-attr">class</span>=<span class="code-string">"btn-primary"</span><span class="code-tag">&gt;</span>Get started →<span class="code-tag">&lt;/button&gt;</span><br>&nbsp;&nbsp;<span class="code-tag">&lt;/div&gt;</span><br><span class="code-tag">&lt;/section&gt;</span></div>
+      <div id="btab-css" class="code-editor" style="display:none"><span class="code-comment">/* Hero section */</span><br><span class="code-tag">.hero</span> {<br>&nbsp;&nbsp;<span class="code-attr">padding</span>: <span class="code-string">40px 20px</span>;<br>&nbsp;&nbsp;<span class="code-attr">text-align</span>: <span class="code-string">center</span>;<br>&nbsp;&nbsp;<span class="code-attr">background</span>: <span class="code-string">linear-gradient(135deg, #1a0533, #0d1a40)</span>;<br>}<br><span class="code-tag">.hero h1</span> {<br>&nbsp;&nbsp;<span class="code-attr">font-size</span>: <span class="code-string">clamp(28px, 7vw, 52px)</span>;<br>&nbsp;&nbsp;<span class="code-attr">font-weight</span>: <span class="code-string">800</span>;<br>}</div>
+      <div id="btab-js" class="code-editor" style="display:none"><span class="code-comment">// Custom JavaScript</span><br><span class="code-keyword">document</span>.addEventListener(<span class="code-string">'DOMContentLoaded'</span>, () => {<br>&nbsp;&nbsp;<span class="code-keyword">const</span> observer = <span class="code-keyword">new</span> IntersectionObserver((entries) => {<br>&nbsp;&nbsp;&nbsp;&nbsp;entries.forEach(entry => {<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-keyword">if</span> (entry.isIntersecting) {<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;entry.target.classList.add(<span class="code-string">'visible'</span>);<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>&nbsp;&nbsp;&nbsp;&nbsp;});<br>&nbsp;&nbsp;});<br>});</div>
+      <div id="btab-ai" class="ai-assistant" style="display:none">
+        <textarea class="ai-assistant-input" placeholder="Ask AI to help you... e.g. 'Make this section more compelling' or 'Add a testimonials section'"></textarea>
+        <div class="ai-quick-actions">
+          <span class="ai-quick" onclick="showToast('✨ Generating section...')">Generate section</span>
+          <span class="ai-quick" onclick="showToast('🤖 Rewriting copy...')">Rewrite copy</span>
+          <span class="ai-quick" onclick="showToast('✨ Improving design...')">Improve design</span>
+          <span class="ai-quick" onclick="showToast('📈 Fixing SEO...')">Fix SEO</span>
+          <span class="ai-quick" onclick="showToast('📱 Fixing mobile layout...')">Fix mobile</span>
+          <span class="ai-quick" onclick="showToast('🖼️ Drop a screenshot to convert')">Convert screenshot</span>
+        </div>
+      </div>
+      <div id="btab-console" class="code-editor" style="display:none">
+        <span style="color:var(--text3)">[info] </span>CraftFlow Editor v2.0 loaded<br>
+        <span style="color:var(--text3)">[info] </span>Canvas initialized: 375px × auto<br>
+        <span style="color:var(--green)">[ok] </span>4 elements rendered successfully<br>
+        <span style="color:var(--text3)">[info] </span>AI engine ready<br>
+        <span style="color:var(--amber)">[warn] </span>2 images missing alt text<br>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ADMIN VIEW ===== -->
+<div class="view admin-view" id="view-admin">
+  <div class="admin-sidebar">
+    <div class="admin-sidebar-inner">
+      <div class="admin-nav-item active" onclick="switchAdminTab('dashboard',this)">📊 Dashboard</div>
+      <div class="admin-nav-item" onclick="switchAdminTab('users',this)">👥 Users</div>
+      <div class="admin-nav-item" onclick="switchAdminTab('analytics',this)">📈 Analytics</div>
+      <div class="admin-nav-item" onclick="switchAdminTab('billing',this)">💳 Billing</div>
+      <div class="admin-nav-item" onclick="switchAdminTab('settings',this)">⚙️ Settings</div>
+      <div class="admin-nav-item" onclick="switchAdminTab('ai',this)">🤖 AI Config</div>
+    </div>
+  </div>
+  <div class="admin-content">
+    <div id="atab-dashboard">
+      <div class="admin-header">
+        <div class="admin-title">Dashboard</div>
+        <button class="btn btn-primary" style="padding:8px 14px;font-size:12px" onclick="showToast('📊 Report exported')">Export report</button>
+      </div>
+      <div class="admin-stats">
+        <div class="admin-stat"><div class="admin-stat-num">50,284</div><div class="admin-stat-label">Total users</div><div class="admin-stat-trend trend-up">▲ 12.4% this month</div></div>
+        <div class="admin-stat"><div class="admin-stat-num">124,830</div><div class="admin-stat-label">Websites built</div><div class="admin-stat-trend trend-up">▲ 8.1% this month</div></div>
+        <div class="admin-stat"><div class="admin-stat-num">$48.2K</div><div class="admin-stat-label">MRR</div><div class="admin-stat-trend trend-up">▲ 21.3% this month</div></div>
+        <div class="admin-stat"><div class="admin-stat-num">97.8%</div><div class="admin-stat-label">Uptime (30d)</div><div class="admin-stat-trend" style="color:var(--text3)">0 incidents</div></div>
+      </div>
+      <div class="chart-container">
+        <div class="chart-title">Revenue by plan <span style="font-size:11px;color:var(--text3)">Last 30 days</span></div>
+        <div class="chart-bar-group">
+          <div class="chart-bar-row"><div class="chart-bar-label">Enterprise</div><div class="chart-bar-track"><div class="chart-bar-fill" id="bar1" style="width:0%;background:var(--accent)"></div></div><div class="chart-bar-val">$24.1K</div></div>
+          <div class="chart-bar-row"><div class="chart-bar-label">Pro</div><div class="chart-bar-track"><div class="chart-bar-fill" id="bar2" style="width:0%;background:var(--blue)"></div></div><div class="chart-bar-val">$17.1K</div></div>
+          <div class="chart-bar-row"><div class="chart-bar-label">Starter</div><div class="chart-bar-track"><div class="chart-bar-fill" id="bar3" style="width:0%;background:var(--green)"></div></div><div class="chart-bar-val">$7.0K</div></div>
+        </div>
+      </div>
+      <div class="chart-container">
+        <div class="chart-title">Daily active users <span style="font-size:11px;color:var(--text3)">Jun 2026</span></div>
+        <div class="mini-chart" id="miniChart"></div>
+      </div>
+      <div class="admin-table">
+        <div class="admin-table-header">
+          <div class="admin-table-title">Recent users</div>
+          <button class="tb-btn" style="font-size:11px" onclick="switchAdminTab('users',null)">View all →</button>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Name</th><th>Plan</th><th>Joined</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>Sofia Chen</td><td>Pro</td><td>Jun 27</td><td><span class="status-badge status-active">● Active</span></td></tr>
+              <tr><td>Marcus K.</td><td>Enterprise</td><td>Jun 26</td><td><span class="status-badge status-active">● Active</span></td></tr>
+              <tr><td>Aria Johnson</td><td>Starter</td><td>Jun 26</td><td><span class="status-badge status-pending">⏳ Trial</span></td></tr>
+              <tr><td>Dev Patel</td><td>Pro</td><td>Jun 25</td><td><span class="status-badge status-active">● Active</span></td></tr>
+              <tr><td>Lena Schmidt</td><td>Starter</td><td>Jun 25</td><td><span class="status-badge status-inactive">○ Inactive</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div id="atab-users" style="display:none">
+      <div class="admin-header"><div class="admin-title">Users</div><button class="btn btn-primary" style="padding:8px 14px;font-size:12px" onclick="showToast('✉️ Invite sent')">Invite user</button></div>
+      <div class="admin-table">
+        <div class="admin-table-header">
+          <div class="admin-table-title">All users <span style="color:var(--text3);font-weight:400">(50,284)</span></div>
+          <input style="background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:5px 10px;border-radius:var(--r);font-size:12px;width:140px;outline:none" placeholder="Search users...">
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Email</th><th>Plan</th><th>Sites</th><th>MRR</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>sofia@studio.io</td><td>Pro</td><td>12</td><td>$19</td><td><span class="status-badge status-active">● Active</span></td></tr>
+              <tr><td>marcus@techco.com</td><td>Enterprise</td><td>47</td><td>$99</td><td><span class="status-badge status-active">● Active</span></td></tr>
+              <tr><td>aria@design.co</td><td>Starter</td><td>3</td><td>$0</td><td><span class="status-badge status-pending">⏳ Trial</span></td></tr>
+              <tr><td>dev@app.dev</td><td>Pro</td><td>8</td><td>$19</td><td><span class="status-badge status-active">● Active</span></td></tr>
+              <tr><td>lena@agency.eu</td><td>Starter</td><td>1</td><td>$0</td><td><span class="status-badge status-inactive">○ Inactive</span></td></tr>
+              <tr><td>james@freelance.co</td><td>Pro</td><td>22</td><td>$19</td><td><span class="status-badge status-active">● Active</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div id="atab-analytics" style="display:none">
+      <div class="admin-header"><div class="admin-title">Analytics</div></div>
+      <div class="admin-stats">
+        <div class="admin-stat"><div class="admin-stat-num">2.4M</div><div class="admin-stat-label">Page views (30d)</div><div class="admin-stat-trend trend-up">▲ 18%</div></div>
+        <div class="admin-stat"><div class="admin-stat-num">142K</div><div class="admin-stat-label">Unique visitors</div><div class="admin-stat-trend trend-up">▲ 9%</div></div>
+        <div class="admin-stat"><div class="admin-stat-num">3m 42s</div><div class="admin-stat-label">Avg. session</div><div class="admin-stat-trend trend-up">▲ 4%</div></div>
+        <div class="admin-stat"><div class="admin-stat-num">34.2%</div><div class="admin-stat-label">Bounce rate</div><div class="admin-stat-trend trend-down">▼ 2% (good)</div></div>
+      </div>
+      <div class="chart-container">
+        <div class="chart-title">Traffic by source</div>
+        <div class="chart-bar-group">
+          <div class="chart-bar-row"><div class="chart-bar-label">Organic</div><div class="chart-bar-track"><div class="chart-bar-fill" style="width:71%;background:var(--green)"></div></div><div class="chart-bar-val">71%</div></div>
+          <div class="chart-bar-row"><div class="chart-bar-label">Direct</div><div class="chart-bar-track"><div class="chart-bar-fill" style="width:18%;background:var(--blue)"></div></div><div class="chart-bar-val">18%</div></div>
+          <div class="chart-bar-row"><div class="chart-bar-label">Social</div><div class="chart-bar-track"><div class="chart-bar-fill" style="width:11%;background:var(--accent)"></div></div><div class="chart-bar-val">11%</div></div>
+        </div>
+      </div>
+    </div>
+    <div id="atab-billing" style="display:none">
+      <div class="admin-header"><div class="admin-title">Billing</div></div>
+      <div class="admin-stats">
+        <div class="admin-stat"><div class="admin-stat-num">$48.2K</div><div class="admin-stat-label">MRR</div><div class="admin-stat-trend trend-up">▲ 21%</div></div>
+        <div class="admin-stat"><div class="admin-stat-num">$578K</div><div class="admin-stat-label">ARR</div><div class="admin-stat-trend trend-up">▲ 21%</div></div>
+        <div class="admin-stat"><div class="admin-stat-num">$94</div><div class="admin-stat-label">Revenue/user</div><div class="admin-stat-trend trend-up">▲ 8%</div></div>
+        <div class="admin-stat"><div class="admin-stat-num">1.4%</div><div class="admin-stat-label">Churn rate</div><div class="admin-stat-trend trend-down">↓ 0.2% (good)</div></div>
+      </div>
+      <div class="admin-table">
+        <div class="admin-table-header"><div class="admin-table-title">Recent transactions</div></div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Customer</th><th>Plan</th><th>Amount</th><th>Date</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>marcus@techco.com</td><td>Enterprise</td><td>$99</td><td>Jun 27</td><td><span class="status-badge status-active">✓ Paid</span></td></tr>
+              <tr><td>sofia@studio.io</td><td>Pro</td><td>$19</td><td>Jun 27</td><td><span class="status-badge status-active">✓ Paid</span></td></tr>
+              <tr><td>dev@app.dev</td><td>Pro</td><td>$19</td><td>Jun 26</td><td><span class="status-badge status-active">✓ Paid</span></td></tr>
+              <tr><td>james@freelance.co</td><td>Pro</td><td>$19</td><td>Jun 25</td><td><span class="status-badge status-active">✓ Paid</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div id="atab-settings" style="display:none">
+      <div class="admin-header"><div class="admin-title">System settings</div></div>
+      <div class="admin-table" style="margin-bottom:14px">
+        <div class="admin-table-header"><div class="admin-table-title">General</div></div>
+        <div style="padding:16px;display:flex;flex-direction:column;gap:12px">
+          <div class="prop-row"><label style="color:var(--text3);font-size:12px;width:120px">Platform name</label><input class="prop-input" value="CraftFlow"></div>
+          <div class="prop-row"><label style="color:var(--text3);font-size:12px;width:120px">Support email</label><input class="prop-input" value="support@craftflow.io"></div>
+          <div class="prop-row"><label style="color:var(--text3);font-size:12px;width:120px">Default plan</label><select class="prop-input"><option>Starter (free)</option><option>Pro</option><option>Enterprise</option></select></div>
+        </div>
+      </div>
+      <div class="admin-table">
+        <div class="admin-table-header"><div class="admin-table-title">Feature flags</div></div>
+        <div style="padding:8px 16px">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)"><span style="font-size:13px">AI generation</span><div class="toggle on" onclick="togglePlugin(this)"></div></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)"><span style="font-size:13px">Ecommerce</span><div class="toggle on" onclick="togglePlugin(this)"></div></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)"><span style="font-size:13px">White-label</span><div class="toggle" onclick="togglePlugin(this)"></div></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0"><span style="font-size:13px">Beta features</span><div class="toggle" onclick="togglePlugin(this)"></div></div>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;margin-top:14px" onclick="showToast('✅ Settings saved')">Save settings</button>
+    </div>
+    <div id="atab-ai" style="display:none">
+      <div class="admin-header"><div class="admin-title">AI Configuration</div></div>
+      <div class="admin-table" style="margin-bottom:14px">
+        <div class="admin-table-header"><div class="admin-table-title">AI Provider</div></div>
+        <div style="padding:16px;display:flex;flex-direction:column;gap:12px">
+          <div class="prop-row"><label style="color:var(--text3);font-size:12px;width:100px">Provider</label><select class="prop-input"><option>Anthropic (Claude)</option><option>OpenAI</option><option>Google Gemini</option></select></div>
+          <div class="prop-row"><label style="color:var(--text3);font-size:12px;width:100px">Model</label><select class="prop-input"><option>claude-sonnet-4-6</option><option>claude-opus-4-6</option><option>claude-haiku-4-5</option></select></div>
+          <div class="prop-row"><label style="color:var(--text3);font-size:12px;width:100px">API key</label><input class="prop-input" type="password" value="sk-ant-api03-placeholder"></div>
+          <div class="prop-row"><label style="color:var(--text3);font-size:12px;width:100px">Max tokens</label><input class="prop-input" value="4096"></div>
+        </div>
+      </div>
+      <div class="admin-stats">
+        <div class="admin-stat"><div class="admin-stat-num">284K</div><div class="admin-stat-label">AI calls (30d)</div><div class="admin-stat-trend trend-up">▲ 44%</div></div>
+        <div class="admin-stat"><div class="admin-stat-num">$312</div><div class="admin-stat-label">AI cost (30d)</div><div class="admin-stat-trend" style="color:var(--text3)">$1.10 avg/user</div></div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="showToast('✅ AI settings saved')">Save configuration</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span id="toastMsg">Action completed</span>
+</div>
+
+<script>
+var menuOpen=false,activeLeftPanel='pages',dragComp=null;
+
+function showView(v){
+  document.querySelectorAll('.view').forEach(function(el){el.classList.remove('active')});
+  document.getElementById('view-'+v).classList.add('active');
+  if(menuOpen)toggleMenu();
+  window.scrollTo(0,0);
+}
+
+function toggleMenu(){
+  menuOpen=!menuOpen;
+  document.getElementById('mobileMenu').classList.toggle('open',menuOpen);
+  var h1=document.getElementById('h1'),h2=document.getElementById('h2'),h3=document.getElementById('h3');
+  if(menuOpen){h1.style.transform='rotate(45deg) translate(4px,4px)';h2.style.opacity='0';h3.style.transform='rotate(-45deg) translate(4px,-4px)'}
+  else{h1.style.transform='';h2.style.opacity='';h3.style.transform=''}
+}
+
+var aiResponses={
+  'Generate a SaaS landing page':"I'm generating a complete SaaS landing page with hero, features, pricing, and testimonials sections. This will take about 10 seconds...",
+  'Create a portfolio site':"I'll create a stunning portfolio with a hero showcase, project gallery, skills section, and contact form.",
+  'Rewrite my hero copy':"I can rewrite your hero copy. Tell me your target audience and main value proposition.",
+  'Improve my SEO':"I'll analyze your page and optimize meta tags, headings, alt text, and structured data."
+};
+
+function sendAiFromInput(){
+  var inp=document.getElementById('aiInput');
+  var msg=inp.value.trim();
+  if(!msg)return;
+  sendAiMsg(msg);
+  inp.value='';
+}
+
+function sendAiMsg(msg){
+  var chat=document.getElementById('aiChat');
+  var user=document.createElement('div');
+  user.className='chat-msg user';
+  user.textContent=msg;
+  chat.appendChild(user);
+  setTimeout(function(){
+    var ai=document.createElement('div');
+    ai.className='chat-msg ai';
+    ai.textContent=aiResponses[msg]||"I'll help with that! Analyzing your request and generating the best solution for your website.";
+    chat.appendChild(ai);
+    chat.scrollTop=chat.scrollHeight;
+  },800);
+  chat.scrollTop=chat.scrollHeight;
+}
+
+function toggleLeftPanel(panel,icon){
+  var lp=document.getElementById('leftPanel');
+  var icons=document.querySelectorAll('.sidebar-icon');
+  if(activeLeftPanel===panel&&lp.style.display!=='none'){
+    lp.style.display='none';
+    icons.forEach(function(i){i.classList.remove('active')});
+    return;
+  }
+  lp.style.display='flex';
+  icons.forEach(function(i){i.classList.remove('active')});
+  if(icon)icon.classList.add('active');
+  activeLeftPanel=panel;
+  ['pages','layers','components','assets','cms','plugins'].forEach(function(p){
+    var el=document.getElementById('panel-'+p);
+    if(el)el.style.display=p===panel?'block':'none';
+  });
+}
+
+function switchRightTab(tab,btn){
+  document.querySelectorAll('.right-tab').forEach(function(t){t.classList.remove('active')});
+  if(btn)btn.classList.add('active');
+  ['style','layout','animate','seo'].forEach(function(t){
+    var el=document.getElementById('tab-'+t);
+    if(el)el.style.display=t===tab?'block':'none';
+  });
+}
+
+function switchBottomTab(tab,btn){
+  document.querySelectorAll('.bottom-tab').forEach(function(t){t.classList.remove('active')});
+  btn.classList.add('active');
+  ['html','css','js','ai','console'].forEach(function(t){
+    var el=document.getElementById('btab-'+t);
+    if(el)el.style.display=t===tab?'block':'none';
+  });
+}
+
+function switchAdminTab(tab,btn){
+  document.querySelectorAll('.admin-nav-item').forEach(function(i){i.classList.remove('active')});
+  if(btn)btn.classList.add('active');
+  ['dashboard','users','analytics','billing','settings','ai'].forEach(function(t){
+    var el=document.getElementById('atab-'+t);
+    if(el)el.style.display=t===tab?'block':'none';
+  });
+}
+
+function selectEl(id){
+  document.querySelectorAll('.page-el').forEach(function(e){e.classList.remove('selected')});
+  var el=document.getElementById('el-'+id);
+  if(el)el.classList.add('selected');
+  var names={hero:'Hero Section',features:'Features Grid',cta:'CTA Section',footer:'Footer'};
+  var nameEl=document.getElementById('selectedElName');
+  if(nameEl)nameEl.textContent=names[id]||id;
+}
+
+function editorAction(act){
+  var msgs={undo:'↩ Undone',redo:'↪ Redone',preview:'👁 Preview opened',publish:'🚀 Publishing your site...'};
+  showToast(msgs[act]||act);
+  if(act==='publish')setTimeout(function(){showToast('✅ Site published at craftflow.io/my-site')},2000);
+}
+
+function setBreakpoint(bp,btn){
+  var page=document.getElementById('canvasPage');
+  var sizes={mobile:'375px',tablet:'768px',desktop:'1280px'};
+  if(page)page.style.maxWidth=sizes[bp];
+  showToast('Switched to '+bp+' view');
+  document.querySelectorAll('.tb-btn').forEach(function(b){
+    if(['📱','▭','🖥️'].includes(b.textContent.trim()))b.classList.remove('active');
+  });
+  if(btn)btn.classList.add('active');
+}
+
+function selectColor(swatch,color){
+  document.querySelectorAll('.color-swatch').forEach(function(s){s.classList.remove('selected')});
+  swatch.classList.add('selected');
+  showToast('🎨 Color applied: '+color);
+}
+
+function filterComponents(q){
+  document.querySelectorAll('.comp-item').forEach(function(item){
+    var name=item.querySelector('span').textContent.toLowerCase();
+    item.style.display=name.includes(q.toLowerCase())?'':'none';
+  });
+}
+
+function togglePlugin(toggle){
+  toggle.classList.toggle('on');
+  showToast(toggle.classList.contains('on')?'✅ Enabled':'Disabled');
+}
+
+function dropElement(e){
+  e.preventDefault();
+  if(dragComp){showToast('✨ '+dragComp+' added to canvas');dragComp=null;}
+}
+
+var toastTimer;
+function showToast(msg){
+  var t=document.getElementById('toast');
+  var m=document.getElementById('toastMsg');
+  if(m)m.textContent=msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){t.classList.remove('show')},2800);
+}
+
+function buildMiniChart(){
+  var el=document.getElementById('miniChart');
+  if(!el)return;
+  var vals=[42,38,55,71,63,80,72,91,85,78,95,88,76,82,90,87,93,102,98,110,105,118,112,108,124,119,128,130,122,135];
+  var max=Math.max.apply(null,vals);
+  el.innerHTML=vals.map(function(v){return'<div class="mini-bar" style="height:'+Math.round(v/max*100)+'%" title="'+v+'K users"></div>'}).join('');
+}
+
+buildMiniChart();
+setTimeout(function(){
+  var b1=document.getElementById('bar1'),b2=document.getElementById('bar2'),b3=document.getElementById('bar3');
+  if(b1)b1.style.width='82%';
+  if(b2)b2.style.width='58%';
+  if(b3)b3.style.width='23%';
+},400);
+</script>
+</body>
+</html>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// CRAFTFLOW — LIVE API CLIENT
+// ═══════════════════════════════════════════════════════════════
+
+const API = {
+  base: window.location.origin,
+  token: localStorage.getItem('cf_token'),
+
+  headers() {
+    return { 'Content-Type':'application/json', 'x-session': this.token||'' };
+  },
+
+  async req(method, path, data) {
+    try {
+      const opts = { method, headers: this.headers() };
+      if(data) opts.body = JSON.stringify(data);
+      const r = await fetch(this.base + path, opts);
+      return await r.json();
+    } catch(e) {
+      return { error: e.message };
+    }
+  },
+
+  get:    (p)    => API.req('GET',    p),
+  post:   (p, d) => API.req('POST',   p, d),
+  put:    (p, d) => API.req('PUT',    p, d),
+  delete: (p)    => API.req('DELETE', p),
+};
+
+// ── STATE ─────────────────────────────────────────────────────
+const state = {
+  user: null,
+  projects: [],
+  currentProject: null,
+  isOnline: false,  // true when server responds
+};
+
+// ── BOOT ──────────────────────────────────────────────────────
+async function boot() {
+  // Check if server is running
+  try {
+    const ping = await fetch(window.location.origin + '/api/me', {
+      headers: { 'x-session': API.token||'' }
+    });
+    state.isOnline = true;
+  } catch(e) {
+    state.isOnline = false;
+  }
+
+  if(API.token && state.isOnline) {
+    const me = await API.get('/api/me');
+    if(me && me.id) {
+      state.user = me;
+      updateAuthUI();
+      loadProjects();
+    } else {
+      API.token = null;
+      localStorage.removeItem('cf_token');
+    }
+  }
+}
+
+function updateAuthUI() {
+  const u = state.user;
+  if(!u) return;
+  // Replace nav sign-in with user info
+  const navBtn = document.querySelector('.nav-btn');
+  if(navBtn) {
+    navBtn.textContent = u.name || u.email;
+    navBtn.onclick = showDashboard;
+  }
+  // Show welcome toast
+  showToast(`👋 Welcome back, ${u.name||u.email}!`);
+}
+
+// ── AUTH MODAL ────────────────────────────────────────────────
+function showAuthModal(mode='login') {
+  if(state.user) { showDashboard(); return; }
+
+  const existing = document.getElementById('authModal');
+  if(existing) existing.remove();
+
+  const modal = document.createElement('div');
+  modal.id = 'authModal';
+  modal.innerHTML = `
+    <div style="position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:999;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(8px)" onclick="if(event.target===this)this.closest('#authModal').remove()">
+      <div style="background:#12121a;border:1px solid #2a2a40;border-radius:16px;padding:28px;width:100%;max-width:380px;position:relative">
+        <button onclick="document.getElementById('authModal').remove()" style="position:absolute;top:14px;right:14px;background:none;border:none;color:#6060a0;cursor:pointer;font-size:20px">×</button>
+        <div style="text-align:center;margin-bottom:24px">
+          <div style="font-size:22px;font-weight:800;background:linear-gradient(135deg,#9f67ff,#c4a0ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px">CraftFlow</div>
+          <div style="font-size:13px;color:#6060a0">${mode==='login'?'Sign in to your account':'Create your free account'}</div>
+        </div>
+        ${mode==='register'?`<div style="margin-bottom:14px"><label style="font-size:11px;color:#6060a0;display:block;margin-bottom:5px">YOUR NAME</label><input id="authName" placeholder="Alex Kim" style="width:100%;background:#0a0a0f;border:1px solid #2a2a40;color:#f0f0f8;border-radius:8px;padding:10px 12px;font-size:14px;outline:none" onfocus="this.style.borderColor='#7c3aed'" onblur="this.style.borderColor='#2a2a40'"></div>`:''}
+        <div style="margin-bottom:14px"><label style="font-size:11px;color:#6060a0;display:block;margin-bottom:5px">EMAIL</label><input id="authEmail" type="email" placeholder="you@example.com" style="width:100%;background:#0a0a0f;border:1px solid #2a2a40;color:#f0f0f8;border-radius:8px;padding:10px 12px;font-size:14px;outline:none" onfocus="this.style.borderColor='#7c3aed'" onblur="this.style.borderColor='#2a2a40'"></div>
+        <div style="margin-bottom:20px"><label style="font-size:11px;color:#6060a0;display:block;margin-bottom:5px">PASSWORD</label><input id="authPassword" type="password" placeholder="••••••••" style="width:100%;background:#0a0a0f;border:1px solid #2a2a40;color:#f0f0f8;border-radius:8px;padding:10px 12px;font-size:14px;outline:none" onfocus="this.style.borderColor='#7c3aed'" onblur="this.style.borderColor='#2a2a40'" onkeydown="if(event.key==='Enter')submitAuth('${mode}')"></div>
+        <button onclick="submitAuth('${mode}')" id="authSubmitBtn" style="width:100%;background:#7c3aed;color:#fff;border:none;border-radius:8px;padding:12px;font-size:15px;font-weight:600;cursor:pointer;transition:.2s">
+          ${mode==='login'?'Sign in →':'Create account →'}
+        </button>
+        <div id="authError" style="color:#ef4444;font-size:12px;text-align:center;margin-top:10px;display:none"></div>
+        <div style="text-align:center;margin-top:16px;font-size:13px;color:#6060a0">
+          ${mode==='login'?`No account? <span onclick="showAuthModal('register')" style="color:#9f67ff;cursor:pointer;text-decoration:underline">Sign up free</span>`:`Already have one? <span onclick="showAuthModal('login')" style="color:#9f67ff;cursor:pointer;text-decoration:underline">Sign in</span>`}
+        </div>
+        ${!state.isOnline?'<div style="margin-top:14px;padding:10px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);border-radius:8px;font-size:11px;color:#f59e0b;text-align:center">⚡ Server offline — start with: node server.js</div>':''}
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+  setTimeout(()=>document.getElementById(mode==='register'?'authName':'authEmail')?.focus(),100);
+}
+
+async function submitAuth(mode) {
+  const btn = document.getElementById('authSubmitBtn');
+  const errEl = document.getElementById('authError');
+  const email = document.getElementById('authEmail')?.value?.trim();
+  const password = document.getElementById('authPassword')?.value;
+  const name = document.getElementById('authName')?.value?.trim();
+
+  if(!email||!password){ showAuthError('Please fill in all fields'); return; }
+  if(password.length<6){ showAuthError('Password must be at least 6 characters'); return; }
+
+  btn.textContent='Please wait...'; btn.disabled=true;
+
+  let result;
+  if(!state.isOnline) {
+    // Offline demo mode - fake auth
+    state.user = {id:'demo',email,name:name||email.split('@')[0],plan:'starter'};
+    API.token = 'demo-token';
+    localStorage.setItem('cf_token','demo-token');
+    document.getElementById('authModal')?.remove();
+    updateAuthUI();
+    showToast('🎉 Account created! (demo mode)');
+    return;
+  }
+
+  result = mode==='register'
+    ? await API.post('/api/register',{email,password,name})
+    : await API.post('/api/login',{email,password});
+
+  if(result.error){ btn.textContent=mode==='login'?'Sign in →':'Create account →'; btn.disabled=false; showAuthError(result.error); return; }
+
+  API.token = result.token;
+  localStorage.setItem('cf_token', result.token);
+  state.user = result.user;
+  document.getElementById('authModal')?.remove();
+  updateAuthUI();
+  loadProjects();
+  showToast(mode==='register'?'🎉 Account created! Welcome to CraftFlow.':'✅ Signed in successfully!');
+}
+
+function showAuthError(msg){
+  const el=document.getElementById('authError');
+  if(el){el.textContent=msg;el.style.display='block';}
+}
+
+// ── PROJECTS DASHBOARD ────────────────────────────────────────
+async function loadProjects() {
+  if(!state.user) return;
+  if(state.isOnline && API.token !== 'demo-token') {
+    const projs = await API.get('/api/projects');
+    if(Array.isArray(projs)) state.projects = projs;
+  }
+  renderDashboard();
+}
+
+function showDashboard() {
+  if(!state.user) { showAuthModal('login'); return; }
+  showView('dashboard');
+  renderDashboard();
+}
+
+function renderDashboard() {
+  const container = document.getElementById('dashboardProjects');
+  if(!container) return;
+
+  const nameEl = document.getElementById('dashUserName');
+  if(nameEl) nameEl.textContent = state.user?.name || state.user?.email || 'Creator';
+
+  if(state.projects.length===0) {
+    container.innerHTML = `
+      <div style="grid-column:1/-1;padding:48px 20px;text-align:center;background:#12121a;border:2px dashed #2a2a40;border-radius:14px">
+        <div style="font-size:40px;margin-bottom:14px">✦</div>
+        <div style="font-size:16px;font-weight:600;margin-bottom:8px">No projects yet</div>
+        <div style="font-size:13px;color:#6060a0;margin-bottom:20px">Create your first website or generate one with AI</div>
+        <button onclick="createProject()" style="background:#7c3aed;color:#fff;border:none;border-radius:8px;padding:10px 20px;font-size:14px;font-weight:600;cursor:pointer">+ New project</button>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = state.projects.map(p=>`
+    <div style="background:#12121a;border:1px solid #2a2a40;border-radius:12px;overflow:hidden;transition:.2s;cursor:pointer" onmouseenter="this.style.borderColor='#7c3aed'" onmouseleave="this.style.borderColor='#2a2a40'">
+      <div style="height:120px;background:linear-gradient(135deg,#1a0533,#0d1a40);display:flex;align-items:center;justify-content:center;font-size:32px" onclick="openProject('${p.id}')">🌐</div>
+      <div style="padding:14px">
+        <div style="font-size:14px;font-weight:600;margin-bottom:4px">${p.name}</div>
+        <div style="font-size:11px;color:#6060a0;margin-bottom:12px">${new Date(p.updated||p.created).toLocaleDateString()}</div>
+        <div style="display:flex;gap:6px">
+          <button onclick="openProject('${p.id}')" style="flex:1;background:#7c3aed;color:#fff;border:none;border-radius:6px;padding:6px;font-size:11px;font-weight:600;cursor:pointer">Edit</button>
+          ${p.published?`<button onclick="window.open('${p.url}','_blank')" style="flex:1;background:#10b981;color:#fff;border:none;border-radius:6px;padding:6px;font-size:11px;font-weight:600;cursor:pointer">View live</button>`:`<button onclick="publishProject('${p.id}')" style="flex:1;background:#1a1a26;color:#a0a0c0;border:1px solid #2a2a40;border-radius:6px;padding:6px;font-size:11px;cursor:pointer">Publish</button>`}
+          <button onclick="deleteProject('${p.id}')" style="background:#1a1a26;color:#6060a0;border:1px solid #2a2a40;border-radius:6px;padding:6px 8px;font-size:11px;cursor:pointer">🗑</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+async function createProject() {
+  const name = prompt('Project name:','My Website');
+  if(!name) return;
+
+  if(state.isOnline && API.token !== 'demo-token') {
+    const p = await API.post('/api/projects',{name,html:''});
+    if(p.id){ state.projects.unshift(p); openProject(p.id); }
+  } else {
+    const p = {id:'local-'+Date.now(),name,html:'',created:Date.now(),updated:Date.now(),published:false,slug:name.toLowerCase().replace(/\s+/g,'-')};
+    state.projects.unshift(p);
+    openProject(p.id);
+  }
+}
+
+async function openProject(id) {
+  const p = state.projects.find(p=>p.id===id);
+  if(!p) return;
+  state.currentProject = p;
+  showView('editor');
+  if(p.html) {
+    document.getElementById('canvasPage').innerHTML = p.html;
+    // Inject into iframe-like preview
+    updateCanvasFromProject(p);
+  }
+  document.querySelector('.editor-topbar-left div')?.childNodes?.forEach?.(n=>{ if(n.nodeType===3) n.textContent=p.name; });
+  showToast(`📂 Opened: ${p.name}`);
+}
+
+function updateCanvasFromProject(p) {
+  const canvas = document.getElementById('canvasPage');
+  if(!canvas||!p.html) return;
+  canvas.innerHTML = p.html.replace(/<script[\s\S]*?<\/script>/gi,'');
+}
+
+async function saveCurrentProject() {
+  const p = state.currentProject;
+  if(!p) return;
+  const canvas = document.getElementById('canvasPage');
+  p.html = canvas?.innerHTML||'';
+  p.updated = Date.now();
+
+  if(state.isOnline && API.token !== 'demo-token' && !p.id.startsWith('local-')) {
+    await API.put(`/api/projects/${p.id}`, {name:p.name,html:p.html});
+  }
+  showToast('💾 Saved');
+}
+
+async function publishProject(id) {
+  const p = state.projects.find(p=>p.id===id)||state.currentProject;
+  if(!p) return;
+  showToast('🚀 Publishing...');
+
+  if(state.isOnline && API.token !== 'demo-token' && !p.id.startsWith('local-')) {
+    const r = await API.post(`/api/projects/${p.id}/publish`);
+    if(r.url){ p.published=true; p.url=r.url; renderDashboard(); showToast(`✅ Live at ${window.location.origin}${r.url}`); }
+  } else {
+    p.published=true; p.url=`/published/${p.slug||p.id}`;
+    showToast('✅ Published! (demo mode)');
+    renderDashboard();
+  }
+}
+
+async function deleteProject(id) {
+  if(!confirm('Delete this project?')) return;
+  state.projects = state.projects.filter(p=>p.id!==id);
+  if(state.isOnline && API.token !== 'demo-token' && !id.startsWith('local-'))
+    await API.delete(`/api/projects/${id}`);
+  renderDashboard();
+  showToast('🗑 Project deleted');
+}
+
+// ── LIVE AI GENERATION ────────────────────────────────────────
+async function runAiGenerate(prompt, type='page') {
+  if(!prompt||!prompt.trim()) return;
+
+  showToast('🤖 AI is generating...');
+
+  // Add user message to AI chat
+  appendAiChat('user', prompt);
+
+  let html;
+  if(state.isOnline && API.token && API.token !== 'demo-token') {
+    const r = await API.post('/api/ai/generate',{
+      prompt,
+      type,
+      currentHtml: state.currentProject?.html||''
+    });
+    html = r.html;
+    const mode = r.mode==='ai' ? '⚡ AI generated' : '✨ Template generated';
+    appendAiChat('ai', `${mode}! Your ${type==='page'?'page':'section'} is ready. The canvas has been updated — you can now edit any element by clicking it.`);
+  } else {
+    // Demo mode - generate client-side
+    html = generateClientPage(prompt);
+    appendAiChat('ai', `✨ Generated! Your page is ready on the canvas. Click any element to edit it. Add ANTHROPIC_API_KEY to server.js for full Claude AI generation.`);
+  }
+
+  if(html) {
+    // If in editor, update canvas
+    if(document.getElementById('view-editor').classList.contains('active')) {
+      const canvas = document.getElementById('canvasPage');
+      if(canvas) {
+        canvas.innerHTML = html.replace(/<(!DOCTYPE|html|head|body)[^>]*>/gi,'').replace(/<\/(html|head|body)>/gi,'').replace(/<script[\s\S]*?<\/script>/gi,'').trim();
+      }
+      if(state.currentProject) { state.currentProject.html = html; saveCurrentProject(); }
+    } else {
+      // Create a new project and open editor
+      const p = {id:'ai-'+Date.now(),name:prompt.slice(0,40),html,created:Date.now(),updated:Date.now(),published:false,slug:prompt.toLowerCase().slice(0,30).replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'')};
+      state.projects.unshift(p);
+      state.currentProject = p;
+      showView('editor');
+      setTimeout(()=>{
+        const canvas = document.getElementById('canvasPage');
+        if(canvas) canvas.innerHTML = html.replace(/<(!DOCTYPE|html|head|body)[^>]*>/gi,'').replace(/<\/(html|head|body)>/gi,'').replace(/<script[\s\S]*?<\/script>/gi,'').trim();
+      },100);
+    }
+    showToast('✅ Page generated!');
+  }
+}
+
+function appendAiChat(role, msg) {
+  const chat = document.getElementById('aiChat');
+  if(!chat) return;
+  const div = document.createElement('div');
+  div.className = 'chat-msg ' + role;
+  div.textContent = msg;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+// Client-side page generator (works offline)
+function generateClientPage(prompt) {
+  const colors = ['#7c3aed','#3b82f6','#10b981','#f59e0b'];
+  const accent = colors[prompt.length % colors.length];
+  const brand = prompt.split(' ').find(w=>w.length>3)||'Brand';
+  const title = prompt.slice(0,50);
+  return `<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,sans-serif;background:#09090f;color:#f1f1f9}nav{padding:14px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.06);background:rgba(9,9,15,.9);backdrop-filter:blur(12px)}.logo{font-size:18px;font-weight:800;color:${accent}}.hero{padding:80px 20px;text-align:center}.hero h1{font-size:clamp(28px,6vw,52px);font-weight:900;margin-bottom:16px;color:#fff}.hero p{color:#9090b0;font-size:17px;max-width:480px;margin:0 auto 32px}.btn{display:inline-block;background:${accent};color:#fff;padding:13px 28px;border-radius:10px;text-decoration:none;font-weight:700;font-size:15px}.features{padding:60px 20px;max-width:900px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}.card{background:#12121a;border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:22px}.card h3{font-size:15px;font-weight:700;margin-bottom:8px}.card p{font-size:13px;color:#9090b0;line-height:1.6}</style>
+<nav><div class="logo">${brand}</div><a href="#" class="btn" style="padding:7px 16px;font-size:13px">Get started</a></nav>
+<div class="hero"><h1>${title}</h1><p>A modern solution built for the future. Fast, beautiful, and ready to scale.</p><a href="#" class="btn">Start free today →</a></div>
+<div class="features"><div class="card"><h3>⚡ Fast</h3><p>Optimised performance at every level for the best user experience.</p></div><div class="card"><h3>🔒 Secure</h3><p>Enterprise-grade security with end-to-end encryption built in.</p></div><div class="card"><h3>🤖 Smart</h3><p>AI-powered tools that automate the work and amplify your team.</p></div></div>`;
+}
+
+// ── WIRE UP EXISTING EDITOR ACTIONS ──────────────────────────
+// Override the original editorAction to add real save/publish
+const _origEditorAction = window.editorAction;
+window.editorAction = function(act) {
+  if(act==='publish') { publishProject(); return; }
+  if(act==='save')    { saveCurrentProject(); return; }
+  if(_origEditorAction) _origEditorAction(act);
+};
+
+// Wire AI input in the landing page to real generation
+window.sendAiFromInput = function() {
+  const inp = document.getElementById('aiInput');
+  const msg = inp?.value?.trim();
+  if(!msg) return;
+  inp.value='';
+  runAiGenerate(msg,'page');
+};
+
+window.sendAiMsg = function(msg) {
+  runAiGenerate(msg,'page');
+};
+
+// Wire AI quick actions in editor bottom panel
+document.querySelectorAll?.('.ai-quick')?.forEach(btn=>{
+  btn.onclick = ()=>runAiGenerate(btn.textContent.trim(),'section');
+});
+
+// Auto-save every 30s when in editor
+setInterval(()=>{
+  if(document.getElementById('view-editor')?.classList.contains('active') && state.currentProject)
+    saveCurrentProject();
+},30000);
+
+// ── DASHBOARD VIEW ────────────────────────────────────────────
+// Inject dashboard HTML
+(function injectDashboard(){
+  const dash = document.createElement('div');
+  dash.className = 'view';
+  dash.id = 'view-dashboard';
+  dash.style.paddingTop = '56px';
+  dash.style.minHeight = '100vh';
+  dash.innerHTML = `
+    <div style="padding:24px 20px;max-width:1000px;margin:0 auto">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px">
+        <div>
+          <div style="font-size:20px;font-weight:700">My projects</div>
+          <div style="font-size:13px;color:#6060a0;margin-top:2px">Welcome back, <span id="dashUserName">Creator</span></div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button onclick="createProject()" style="background:#7c3aed;color:#fff;border:none;border-radius:8px;padding:10px 18px;font-size:13px;font-weight:600;cursor:pointer">+ New project</button>
+          <button onclick="showView('landing')" style="background:#12121a;color:#a0a0c0;border:1px solid #2a2a40;border-radius:8px;padding:10px 14px;font-size:13px;cursor:pointer">← Home</button>
+          <button onclick="signOut()" style="background:#12121a;color:#6060a0;border:1px solid #2a2a40;border-radius:8px;padding:10px 14px;font-size:13px;cursor:pointer">Sign out</button>
+        </div>
+      </div>
+      <div id="dashboardProjects" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px"></div>
+    </div>`;
+  document.body.appendChild(dash);
+})();
+
+function signOut(){
+  API.token=null; localStorage.removeItem('cf_token'); state.user=null; state.projects=[];
+  if(state.isOnline) API.post('/api/logout',{});
+  showView('landing');
+  showToast('👋 Signed out');
+  // Reset nav
+  const navBtn=document.querySelector('.nav-btn');
+  if(navBtn){navBtn.textContent='Open Editor';navBtn.onclick=()=>showView('editor');}
+}
+
+// ── PATCH NAV FOR AUTH ────────────────────────────────────────
+document.querySelector('.nav-btn')?.addEventListener('click',function(e){
+  if(!state.user){ e.stopImmediatePropagation(); showView('editor'); }
+});
+
+// Mobile menu sign-in
+const mobileNavItems = document.querySelectorAll('.mobile-nav-item');
+mobileNavItems.forEach(item=>{
+  if(item.textContent==='Sign in') item.onclick=()=>{ toggleMenu(); showAuthModal('login'); };
+});
+
+// Make "Start building free" trigger auth if not logged in
+document.querySelectorAll('.btn-primary, .nav-btn.primary').forEach(btn=>{
+  const orig = btn.onclick;
+  btn.onclick = function(e){
+    // Let it through - opening editor works without auth too
+    if(orig) orig.call(this,e);
+  };
+});
+
+// ── STATUS INDICATOR ──────────────────────────────────────────
+function showServerStatus(){
+  const indicator = document.createElement('div');
+  indicator.style.cssText='position:fixed;bottom:12px;left:12px;background:#12121a;border:1px solid #2a2a40;color:#6060a0;padding:6px 10px;border-radius:8px;font-size:11px;z-index:50;display:flex;align-items:center;gap:6px';
+  indicator.innerHTML = state.isOnline
+    ? '<span style="width:6px;height:6px;border-radius:50%;background:#10b981;display:inline-block"></span>Server online'
+    : '<span style="width:6px;height:6px;border-radius:50%;background:#f59e0b;display:inline-block"></span>Demo mode — <strong style="color:#9f67ff;cursor:pointer" onclick="this.closest(\'div\').remove()">run node server.js for live backend</strong>';
+  document.body.appendChild(indicator);
+  setTimeout(()=>indicator.remove(), state.isOnline?3000:8000);
+}
+
+// ── KICK IT OFF ───────────────────────────────────────────────
+boot().then(showServerStatus);
+</script>
